@@ -1,0 +1,38 @@
+{
+  "what": {
+    "value": 1.48,
+    "unit": "seconds to a finished score",
+    "measuredAt": "2026-11-29",
+    "source": "bench/north-star.json"
+  },
+  "who": {
+    "value": 7,
+    "unit": "forks (own copies of the project)",
+    "measuredAt": "2026-11-29",
+    "source": "https://api.github.com/repos/flisk-sh/readme-score"
+  },
+  "why": {
+    "value": 10,
+    "unit": "of 10 popular READMEs score under 80",
+    "measuredAt": "2026-11-29",
+    "source": "bench/north-star.json"
+  },
+  "how": {
+    "value": 0.713,
+    "unit": "share of failing checks that name a line and a fix",
+    "measuredAt": "2026-11-29",
+    "source": "bench/north-star.json"
+  },
+  "where": {
+    "value": 1,
+    "unit": "GitHub stars",
+    "measuredAt": "2026-11-29",
+    "source": "https://api.github.com/repos/flisk-sh/readme-score"
+  },
+  "when": {
+    "value": 59,
+    "unit": "pull requests merged in the last 30 days",
+    "measuredAt": "2026-11-29",
+    "source": "https://api.github.com/search/issues?q=repo:flisk-sh/readme-score+is:pr+is:merged+merged:%3E=2026-10-30"
+  }
+}
