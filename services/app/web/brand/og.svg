@@ -28,15 +28,15 @@
     <defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b197fc"/><stop offset="1" stop-color="#748ffc"/></linearGradient></defs>
     <rect width="620" height="500" rx="18" fill="#101118" stroke="#2a2d38"/>
     <circle cx="28" cy="28" r="6" fill="#3a3d48"/><circle cx="48" cy="28" r="6" fill="#3a3d48"/><circle cx="68" cy="28" r="6" fill="#3a3d48"/>
-    <text x="96" y="34" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="16" fill="#868e96">readme.flisk.si/flisk-sh/flisk</text>
+    <text x="96" y="34" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="16" fill="#868e96">readme.flisk.si/flisk-sh/flisk-cli</text>
     <rect x="0" y="56" width="620" height="1" fill="#2a2d38"/>
     <circle cx="110" cy="152" r="66" fill="none" stroke="#24263a" stroke-width="14"/>
-    <circle cx="110" cy="152" r="66" fill="none" stroke="url(#ring)" stroke-width="14" stroke-linecap="round" stroke-dasharray="394.0 414.7" transform="rotate(-90 110 152)"/>
-    <text x="110" y="166" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="46" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="-1">95</text>
+    <circle cx="110" cy="152" r="66" fill="none" stroke="url(#ring)" stroke-width="14" stroke-linecap="round" stroke-dasharray="369.1 414.7" transform="rotate(-90 110 152)"/>
+    <text x="110" y="166" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="46" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="-1">89</text>
     <text x="110" y="190" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#9a9aa6" text-anchor="middle">out of 100</text>
-    <text x="210" y="128" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#ffffff">flisk-sh/flisk</text>
-    <rect x="210" y="144" width="92" height="32" rx="16" fill="#2b8a3e" fill-opacity="0.28"/><text x="256" y="166" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#8ce99a" text-anchor="middle">Grade A</text>
-    <text x="210" y="206" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" fill="#9a9aa6">28 checks pass, 3 fail. Each fail has a fix.</text>
+    <text x="210" y="128" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#ffffff">flisk-sh/flisk-cli</text>
+    <rect x="210" y="144" width="92" height="32" rx="16" fill="#2b8a3e" fill-opacity="0.28"/><text x="256" y="166" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#8ce99a" text-anchor="middle">Grade B</text>
+    <text x="210" y="206" font-family="Inter, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" fill="#9a9aa6">26 checks pass, 5 fail. Each fail has a fix.</text>
     <text x="28" y="258" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="13" font-weight="700" letter-spacing="1.6" fill="#868e96">SECTIONS 27/27</text>
     <rect x="28" y="272" width="564" height="50" rx="10" fill="#14151d" stroke="#2a2d38"/><rect x="28" y="272" width="4" height="50" rx="2" fill="#40c057"/>
       <rect x="48" y="286" width="52" height="22" rx="11" fill="#40c057" fill-opacity="0.16"/><text x="74" y="302" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1" fill="#69db7c" text-anchor="middle">PASS</text>

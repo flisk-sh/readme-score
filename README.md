@@ -1,6 +1,6 @@
 # README Score: your README, scored out of 100, with a fix for every miss
 
-![The result for flisk-sh/flisk: 92 out of 100, grade A, and the two failing checks first, each with its line and its fix](docs/result.png)
+![The result for flisk-sh/flisk-cli: 89 out of 100, grade B, and the failing checks first, each with its line and its fix](docs/result.png)
 
 Enter a GitHub repository or paste a README, and get a score out of 100 plus a fix for
 each miss. The result also lists the sections found and missing. It runs at [readme.flisk.si](https://readme.flisk.si/).
