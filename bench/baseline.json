@@ -1,0 +1,7 @@
+{
+  "value": 1.43,
+  "unit": "seconds, median, repo name to finished score",
+  "repos": 10,
+  "measuredAt": "2026-11-29T20:36:32.674Z",
+  "note": "first run of bench/north-star.mjs: the prior run later runs are compared with"
+}

@@ -10,5 +10,50 @@
     "migrations-append-only": "block"
   },
   "status": "production",
-  "owner": "@odykyi"
+  "owner": "@odykyi",
+  "north_star": {
+    "metric": "median seconds from a repository name to a finished README score",
+    "baseline": "the first run of the same measurement (bench/baseline.json)",
+    "target": {
+      "ratio": 1.5,
+      "better": "lower"
+    },
+    "result": "bench/north-star.json",
+    "evidence": "bench/README.md",
+    "measure": "node bench/north-star.mjs",
+    "max_age_days": 30
+  },
+  "brief": {
+    "what": {
+      "answer": "scores a README out of 100 and gives a fix for every miss",
+      "metric": "seconds to a finished score",
+      "target": 0.95,
+      "better": "lower"
+    },
+    "who": {
+      "answer": "maintainers who want their project README to be clear to a stranger",
+      "metric": "forks of the repository",
+      "target": 10
+    },
+    "why": {
+      "answer": "most READMEs miss basics a reader looks for, and reviews by a model move between runs",
+      "metric": "popular READMEs scoring under 80 of 10",
+      "target": 5
+    },
+    "how": {
+      "answer": "fixed rules, with the line and the fix named for each failing check",
+      "metric": "failing checks with a line and a fix",
+      "target": 0.9
+    },
+    "where": {
+      "answer": "live at readme.flisk.si, as a JSON API, a badge and an MCP tool",
+      "metric": "GitHub stars",
+      "target": 25
+    },
+    "when": {
+      "answer": "each time a README is written, before a launch or after a rewrite",
+      "metric": "pull requests merged in 30 days",
+      "target": 10
+    }
+  }
 }

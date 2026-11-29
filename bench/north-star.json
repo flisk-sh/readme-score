@@ -1,0 +1,14 @@
+{
+ "value": 1.48,
+ "unit": "seconds, median, repo name to finished score",
+ "repos": 10,
+ "skipped": [],
+ "slowestSeconds": 2.39,
+ "medianScore": 53,
+ "belowEighty": 10,
+ "failingChecks": 136,
+ "failingWithLineAndFix": 97,
+ "checksPerReport": 33,
+ "baseline": 1.43,
+ "measuredAt": "2026-11-29T20:46:46.907Z"
+}
