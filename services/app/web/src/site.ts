@@ -60,7 +60,7 @@ export const SITE = {
 	],
 	/** Example repositories linked from the home page; also listed in sitemap.xml. */
 	examples: [
-		"flisk-sh/flisk",
+		"flisk-sh/flisk-cli",
 		"honojs/hono",
 		"BurntSushi/ripgrep",
 		"fastapi/fastapi",

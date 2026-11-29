@@ -106,7 +106,7 @@ describe("files for crawlers", () => {
 			"<loc>https://tool.test/</loc><lastmod>2026-10-28</lastmod>",
 		);
 		expect(xml).toContain("<loc>https://tool.test/checks</loc>");
-		expect(xml).toContain("<loc>https://tool.test/flisk-sh/flisk</loc>");
+		expect(xml).toContain("<loc>https://tool.test/flisk-sh/flisk-cli</loc>");
 		expect(xml.match(/<url>/g)).toHaveLength(3 + SITE.examples.length);
 	});
 

@@ -257,12 +257,12 @@ export function createApp(options: AppOptions = {}) {
 			llmsTxt(baseOf(c), [
 				{
 					name: "Score a repository",
-					path: "flisk-sh/flisk",
+					path: "flisk-sh/flisk-cli",
 					note: "put the GitHub owner and repository in the address",
 				},
 				{
 					name: "JSON API",
-					path: "api/score?repo=flisk-sh/flisk",
+					path: "api/score?repo=flisk-sh/flisk-cli",
 					note: "the same report as JSON; POST {readme} for Markdown",
 				},
 				{

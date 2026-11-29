@@ -1,4 +1,4 @@
-// Checks the port against the original: scores flisk-sh/flisk's README here, runs Flisk's own scoreboard
+// Checks the port against the original: scores flisk-sh/flisk-cli's README here, runs Flisk's own scoreboard
 // (scripts/scores/run.mjs in a flisk checkout) on the same commit's files, and compares the first-screen, readability
 // and tagline results. Exits 1 when they differ.
 //   bun scripts/parity.ts --flisk ../flisk [--ref main]
@@ -34,7 +34,7 @@ const input = await loadRepo(
 	{ token: process.env.GITHUB_TOKEN },
 );
 const sha = input.repo?.sha as string;
-console.log(`flisk-sh/flisk ${ref} at ${sha.slice(0, 7)}`);
+console.log(`flisk-sh/flisk-cli ${ref} at ${sha.slice(0, 7)}`);
 
 // The scoreboard, on exactly that commit's files.
 try {

@@ -15,7 +15,8 @@ const PROMPTS = [
 		arguments: [
 			{
 				name: "repo",
-				description: "GitHub repo as owner/name, for example flisk-sh/flisk",
+				description:
+					"GitHub repo as owner/name, for example flisk-sh/flisk-cli",
 				required: true,
 			},
 		],
