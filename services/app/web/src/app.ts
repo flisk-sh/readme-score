@@ -547,6 +547,28 @@ export function createApp(options: AppOptions = {}) {
 	app.get(`/${OWNER}/${REPO}`, repoPage);
 	app.get(`/${OWNER}/${REPO}/tree/:ref{.+}`, repoPage);
 
-	app.notFound((c) => c.html(notFoundPage(baseOf(c)), 404));
+	// A full GitHub address after the prefix (/github.com/owner/repo, /https://www.github.com/owner/repo.git,
+	// /http://github.com/owner/repo/tree/main) goes to the canonical /owner/repo address (owner and repo only, whatever follows is dropped).
+	app.notFound((c) => {
+		if (c.req.method === "GET" || c.req.method === "HEAD") {
+			const url = new URL(c.req.url);
+			let path = url.pathname.replace(/^\/+/, "");
+			try {
+				path = decodeURIComponent(path);
+			} catch {}
+			if (/^(?:https?:\/+)?(?:www\.)?github\.com\//i.test(path)) {
+				const spec = parseRepo(path.replace(/^(https?:)\/+/i, "$1//"));
+				// Rebuilt from the validated owner and name, keeping only a known ?type=, so the redirect never carries raw input.
+				if (spec) {
+					const type = typeParam(c.req.query("type"));
+					return c.redirect(
+						`${rootOf(c)}/${specPath({ owner: spec.owner, name: spec.name })}${type ? `?type=${type}` : ""}`,
+						301,
+					);
+				}
+			}
+		}
+		return c.html(notFoundPage(baseOf(c)), 404);
+	});
 	return app;
 }

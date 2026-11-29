@@ -12,7 +12,8 @@ bun install
 bun run dev
 ```
 
-Then open http://localhost:4000/flisk-sh/flisk, or paste a README on http://localhost:4000/.
+Then open http://localhost:4000/flisk-sh/flisk, or paste a README on http://localhost:4000/. A full GitHub address
+also works after the prefix (`/https://github.com/flisk-sh/flisk`) and redirects to `/flisk-sh/flisk`.
 
 These commands are run on a clean Ubuntu runner on every push (the *README commands* job in
 [`ci.yml`](.github/workflows/ci.yml)), so a break shows up there before it shows up here.
