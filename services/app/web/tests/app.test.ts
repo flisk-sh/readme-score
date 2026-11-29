@@ -433,11 +433,11 @@ describe("prompts", () => {
 				method: "prompts/get",
 				params: {
 					name: "improve_my_readme",
-					arguments: { repo: "flisk-sh/flisk" },
+					arguments: { repo: "flisk-sh/flisk-cli" },
 				},
 			})
 		).json();
-		expect(got.result.messages[0].content.text).toContain("flisk-sh/flisk");
+		expect(got.result.messages[0].content.text).toContain("flisk-sh/flisk-cli");
 		expect(got.result.messages[0].content.text).toContain("score_readme");
 	});
 

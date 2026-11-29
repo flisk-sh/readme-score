@@ -271,7 +271,7 @@ ${preview()}
 			.join("")}</tbody></table></div>
 <p>A check with nothing to look at (a pasted README has no file tree) is left out, and the score is the points earned over the points that count. Every threshold is on <a href="${root}/checks">the checks page</a>.</p>
 <h2>Or type it</h2>
-<pre>${esc(base)}/flisk-sh/flisk</pre>
+<pre>${esc(base)}/flisk-sh/flisk-cli</pre>
 ${PRODUCT_HUNT_BADGE}</div>`,
 	);
 }
@@ -654,7 +654,7 @@ export function notFoundPage(base: string): string {
 			description: `This address is not a page on ${SITE.name}. A result address is a GitHub repository: /flisk-sh/flisk.`,
 			noindex: true,
 		},
-		`<div class="wrap prose"><h1>Page not found</h1><p class="lede">A result address is a GitHub repository: <a href="${root}/flisk-sh/flisk">/flisk-sh/flisk</a>.</p>${repoForm(root)}</div>`,
+		`<div class="wrap prose"><h1>Page not found</h1><p class="lede">A result address is a GitHub repository: <a href="${root}/flisk-sh/flisk-cli">/flisk-sh/flisk-cli</a>.</p>${repoForm(root)}</div>`,
 	);
 }
 

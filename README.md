@@ -12,8 +12,8 @@ bun install
 bun run dev
 ```
 
-Then open http://localhost:4000/flisk-sh/flisk, or paste a README on http://localhost:4000/. A full GitHub address
-also works after the prefix (`/https://github.com/flisk-sh/flisk`) and redirects to `/flisk-sh/flisk`.
+Then open http://localhost:4000/flisk-sh/flisk-cli, or paste a README on http://localhost:4000/. A full GitHub address
+also works after the prefix (`/https://github.com/flisk-sh/flisk-cli`) and redirects to `/flisk-sh/flisk-cli`.
 
 These commands are run on a clean Ubuntu runner on every push (the *README commands* job in
 [`ci.yml`](.github/workflows/ci.yml)), so a break shows up there before it shows up here.
@@ -50,7 +50,7 @@ weight and synonym, read from the code that scores.
 | Tagline | 5 | One description in the README H1, the package manifests, llms.txt and the GitHub About box; one spelling of the name | `tagline-consistency`, plus name spelling |
 | Website | 10 | The product's website (the repository's homepage, or `homepage` in package.json): its `<title>`, `og:title` or `<h1>` uses the README H1's wording, its meta description at least half the key words of the README's opening, and it leads with the README quickstart's first command and install command | new |
 
-The checks are ported from the scoreboard in [flisk-sh/flisk](https://github.com/flisk-sh/flisk/tree/main/scripts/scores)
+The checks are ported from the scoreboard in [flisk-sh/flisk-cli](https://github.com/flisk-sh/flisk-cli/tree/main/scripts/scores)
 and generalised: any package manager's install command instead of Flisk's, any manifest instead of Flisk's two. The
 thresholds are named constants in [`services/app/web/src/readme/`](services/app/web/src/readme).
 
@@ -86,7 +86,7 @@ version runs that package instead). Outputs: `score`, `grade`, `passed`, `report
 ## Prerequisites
 
 - [Bun](https://bun.sh/) 1.4 or newer (`bun --version`; CI runs 1.4.3). Nothing else: no database and no API key.
-- For `flisk up` only: Docker, Tilt and the [Flisk CLI](https://github.com/flisk-sh/flisk).
+- For `flisk up` only: Docker, Tilt and the [Flisk CLI](https://github.com/flisk-sh/flisk-cli).
 
 ## Installation
 
@@ -128,13 +128,13 @@ All optional.
 
 ## Examples
 
-- Result pages: [flisk-sh/flisk](https://readme.flisk.si/flisk-sh/flisk),
+- Result pages: [flisk-sh/flisk-cli](https://readme.flisk.si/flisk-sh/flisk-cli),
   [honojs/hono](https://readme.flisk.si/honojs/hono) as a library,
   [BurntSushi/ripgrep](https://readme.flisk.si/BurntSushi/ripgrep) as a CLI tool.
 - The report as JSON, and the failing checks alone:
 
   ```bash
-  curl -s 'http://localhost:4000/api/score?repo=flisk-sh/flisk' | jq '[.groups[].checks[] | select(.pass == false) | {title, line, fix}]'
+  curl -s 'http://localhost:4000/api/score?repo=flisk-sh/flisk-cli' | jq '[.groups[].checks[] | select(.pass == false) | {title, line, fix}]'
   ```
 
 - A pasted README, scored as a library:
@@ -165,7 +165,7 @@ bun run e2e   # starts the server and asks it for pages, the API, a pasted READM
 ```
 
 Each check has unit tests on the fixture READMEs in [`tests/fixtures/`](services/app/web/tests/fixtures). To check the
-port against the original, run Flisk's own scoreboard and this code on the same commit of flisk-sh/flisk:
+port against the original, run Flisk's own scoreboard and this code on the same commit of flisk-sh/flisk-cli:
 
 ```bash
 # from services/app/web, with a flisk checkout next to this one

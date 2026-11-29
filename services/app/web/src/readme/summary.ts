@@ -16,7 +16,7 @@ export const subject = (r: Report) =>
 		? `${r.repo.owner}/${r.repo.name} at ${r.repo.sha.slice(0, 7)}`
 		: `The pasted ${r.readme.path}`;
 
-/** One line: "flisk-sh/flisk at 0889b99: 92/100 (A) as a CLI tool; 20 checks pass, 3 fail." */
+/** One line: "flisk-sh/flisk-cli at 0889b99: 92/100 (A) as a CLI tool; 20 checks pass, 3 fail." */
 export const headline = (r: Report) =>
 	`${subject(r)}: ${r.score}/100 (${r.grade}) as a ${WEIGHTS[r.type.type].noun}; ${r.counts.passed} checks pass, ${r.counts.failed} fail.`;
 

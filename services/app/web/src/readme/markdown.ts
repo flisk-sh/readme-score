@@ -1,6 +1,6 @@
 // Markdown reading shared by the checks: fenced code, headings with GitHub's anchors, and link targets. Line numbers
 // are 1-based, the way an editor and GitHub's #L links count them. Ported from Flisk's scoreboard (scripts/scores/ in
-// flisk-sh/flisk), so the same README gives the same numbers here and there.
+// flisk-sh/flisk-cli), so the same README gives the same numbers here and there.
 import path from "node:path";
 
 export const lines = (markdown: string) => String(markdown).split("\n");

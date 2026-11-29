@@ -40,7 +40,7 @@ For local runs of the Worker (`bunx wrangler@4 dev`), put it in `services/app/we
 ```bash
 curl -s https://readme.flisk.si/ready
 curl -s https://readme.flisk.si/robots.txt
-curl -s 'https://readme.flisk.si/api/score?repo=flisk-sh/flisk' | head -c 300
+curl -s 'https://readme.flisk.si/api/score?repo=flisk-sh/flisk-cli' | head -c 300
 curl -s -X POST https://readme.flisk.si/mcp -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
