@@ -156,6 +156,42 @@ describe("pages", () => {
 		expect(res.headers.get("location")).toBe("/acme/rowcount");
 	});
 
+	it("redirects a full GitHub address after the prefix to /owner/repo", async () => {
+		for (const path of [
+			"/github.com/acme/rowcount",
+			"/www.github.com/acme/rowcount",
+			"/https://github.com/acme/rowcount",
+			"/http://github.com/acme/rowcount",
+			"/https://www.github.com/acme/rowcount",
+			"/https://github.com/acme/rowcount.git",
+			"/https://github.com/acme/rowcount/",
+			"/https://github.com/acme/rowcount/tree/main/src",
+			"/https://github.com/acme/rowcount/blob/main/README.md",
+			"/github.com/acme/rowcount/blob/main/README.md",
+			"/https%3A//github.com/acme/rowcount",
+		]) {
+			const res = await app.request(path);
+			expect(res.status).toBe(301);
+			expect(res.headers.get("location")).toBe("/acme/rowcount");
+		}
+		const typed = await app.request("/github.com/acme/rowcount?type=cli");
+		expect(typed.headers.get("location")).toBe("/acme/rowcount?type=cli");
+	});
+
+	it("answers 404, not an error, for another host or a broken address", async () => {
+		for (const path of [
+			"/https://gitlab.com/acme/rowcount",
+			"/gitlab.com/acme/rowcount",
+			"/https://github.com.evil.test/acme/rowcount",
+			"/https://github.com/acme",
+			"/https://github.com/",
+			"/github.com/acme/rowcount%E0%A4%A",
+		]) {
+			const res = await app.request(path);
+			expect(res.status).toBe(404);
+		}
+	});
+
 	it("explains a repository it cannot find, with the paste form open", async () => {
 		const res = await app.request("/acme/missing");
 		expect(res.status).toBe(404);
