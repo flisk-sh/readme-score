@@ -558,11 +558,14 @@ export function createApp(options: AppOptions = {}) {
 			} catch {}
 			if (/^(?:https?:\/+)?(?:www\.)?github\.com\//i.test(path)) {
 				const spec = parseRepo(path.replace(/^(https?:)\/+/i, "$1//"));
-				if (spec)
+				// Rebuilt from the validated owner and name, keeping only a known ?type=, so the redirect never carries raw input.
+				if (spec) {
+					const type = typeParam(c.req.query("type"));
 					return c.redirect(
-						`${rootOf(c)}/${spec.owner}/${spec.name}${url.search}`,
+						`${rootOf(c)}/${specPath({ owner: spec.owner, name: spec.name })}${type ? `?type=${type}` : ""}`,
 						301,
 					);
+				}
 			}
 		}
 		return c.html(notFoundPage(baseOf(c)), 404);
