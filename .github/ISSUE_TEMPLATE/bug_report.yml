@@ -1,0 +1,27 @@
+name: Bug report
+description: Report an issue with README Score
+body:
+  - type: input
+    id: url
+    attributes:
+      label: README or repository URL
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
