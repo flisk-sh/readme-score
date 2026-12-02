@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: README Score documentation
+    url: https://github.com/flisk-sh/readme-score#readme
+    about: Check the README for usage and setup questions.
