@@ -302,7 +302,7 @@ async function loadFromApi(
 			sha: string;
 			tree: { path: string; type: string }[];
 			truncated: boolean;
-		}>(`${base}/git/trees/${spec.ref ?? "HEAD"}?recursive=1`),
+		}>(`${base}/git/trees/${encodeURIComponent(spec.ref ?? "HEAD")}?recursive=1`),
 	]);
 	const ref = spec.ref ?? repo.default_branch;
 	const sha = tree.sha;
