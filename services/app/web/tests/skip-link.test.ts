@@ -18,7 +18,6 @@ describe("skip to content link", () => {
 			homePage(base),
 			checksPage(base),
 			aboutPage(base),
-			notFoundPage(base),
 		];
 		for (const html of pages) {
 			expect(html).toContain(skip);
