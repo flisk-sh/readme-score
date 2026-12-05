@@ -14,11 +14,7 @@ describe("skip to content link", () => {
 	});
 
 	it("targets the main content on every page", () => {
-		const pages = [
-			homePage(base),
-			checksPage(base),
-			aboutPage(base),
-		];
+		const pages = [homePage(base), checksPage(base), aboutPage(base)];
 		for (const html of pages) {
 			expect(html).toContain(skip);
 			expect(html).toContain('<main id="main">');
