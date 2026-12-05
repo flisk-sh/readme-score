@@ -475,3 +475,16 @@ describe("public page caching", () => {
 		},
 	);
 });
+
+describe("not-found page", () => {
+	it("returns a small 404 body under 4 KB with noindex and a link home, without the full site shell", async () => {
+		const res = await app.request("/nope-xyz");
+		expect(res.status).toBe(404);
+		const body = await res.text();
+		expect(Buffer.byteLength(body, "utf8")).toBeLessThan(4096);
+		expect(body).toContain("noindex");
+		expect(body).toContain('href="/"');
+		expect(body).not.toContain("skip-link");
+		expect(body).not.toContain("flisk-bar");
+	});
+});

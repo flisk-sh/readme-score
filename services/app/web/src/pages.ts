@@ -646,16 +646,7 @@ export function errorPage(base: string, message: string, value = ""): string {
 
 export function notFoundPage(base: string): string {
 	const root = rootOf(base);
-	return layout(
-		base,
-		{
-			path: "404",
-			title: "Page not found",
-			description: `This address is not a page on ${SITE.name}. A result address is a GitHub repository: /flisk-sh/flisk.`,
-			noindex: true,
-		},
-		`<div class="wrap prose"><h1>Page not found</h1><p class="lede">A result address is a GitHub repository: <a href="${root}/flisk-sh/flisk-cli">/flisk-sh/flisk-cli</a>.</p>${repoForm(root)}</div>`,
-	);
+	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — ${esc(SITE.name)}</title><style>body{margin:0;padding:48px 20px;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:${SITE.themeColor.light};color:#141413}@media(prefers-color-scheme:dark){body{background:${SITE.themeColor.dark};color:#eceae4}a{color:#8ea2ff}}main{max-width:560px;margin:0 auto}h1{font-size:28px;margin:0 0 12px}a{color:#2d4cc8}</style></head><body><main><h1>Page not found</h1><p>This address is not a page on ${esc(SITE.name)}.</p><p><a href="${root}/">Back to ${esc(SITE.name)}</a></p></main></body></html>`;
 }
 
 const GRADE_COLORS: Record<string, string> = {
