@@ -48,6 +48,9 @@ function handle(
 			publicUrl: env.PUBLIC_URL || undefined,
 			proxy: parseProxyMode(env.TRUST_PROXY),
 			callsPerMinute: Number(env.CALLS_PER_MINUTE) || undefined,
+			badgeCache: (
+				globalThis.caches as (CacheStorage & { default?: Cache }) | undefined
+			)?.default,
 			github: { token: env.GITHUB_TOKEN || undefined },
 		});
 		return app.fetch(request, env, ctx as never);
