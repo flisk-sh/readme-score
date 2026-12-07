@@ -7,6 +7,11 @@ compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
 routes = [{ pattern = "readme.flisk.si", custom_domain = true }]
 
+# Workers Logs holds the failure codes from logFailure(). Per-request logs stay off.
+[observability.logs]
+enabled = true
+invocation_logs = false
+
 [vars]
 PUBLIC_URL = "https://readme.flisk.si/"
 TRUST_PROXY = "cloudflare"

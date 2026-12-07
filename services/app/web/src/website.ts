@@ -115,9 +115,12 @@ export async function fetchWebsite(
 			return { url: url.href, error: "did not answer in time" };
 		}
 		if (res.status >= 300 && res.status < 400) {
-			const next = websiteUrl(
-				new URL(res.headers.get("location") ?? "", url).href,
-			);
+			let next: URL | null = null;
+			try {
+				next = websiteUrl(new URL(res.headers.get("location") ?? "", url).href);
+			} catch {
+				// A Location header that is no address at all.
+			}
 			if (!next)
 				return {
 					url: url.href,
@@ -133,10 +136,14 @@ export async function fetchWebsite(
 		if (!reader) return readWebsite("", url.href);
 		let html = "";
 		const decoder = new TextDecoder();
-		while (html.length < MAX_PAGE_BYTES) {
-			const { done, value } = await reader.read();
-			if (done) break;
-			html += decoder.decode(value, { stream: true });
+		try {
+			while (html.length < MAX_PAGE_BYTES) {
+				const { done, value } = await reader.read();
+				if (done) break;
+				html += decoder.decode(value, { stream: true });
+			}
+		} catch {
+			return { url: url.href, error: "did not answer in time" };
 		}
 		await reader.cancel().catch(() => {});
 		return readWebsite(html.slice(0, MAX_PAGE_BYTES), url.href);
