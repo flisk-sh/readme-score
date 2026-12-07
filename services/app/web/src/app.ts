@@ -18,7 +18,7 @@ import {
 	TtlCache,
 } from "./guard";
 import { type Loaded, RepoLoader } from "./loader";
-import { handleMcp, readmeTools } from "./mcp";
+import { handleMcp, logFailure, readmeTools } from "./mcp";
 import {
 	aboutPage,
 	badge,
@@ -100,6 +100,11 @@ export function createApp(options: AppOptions = {}) {
 	const loader = new RepoLoader(options.github);
 	const scoreCache = new TtlCache<Report>(SCORE_CACHE_MS, SCORE_CACHE_ENTRIES);
 	const app = new Hono();
+	// Hono's own handler prints the error and its stack, which can hold what someone sent.
+	app.onError((_, c) => {
+		logFailure("uncaught");
+		return c.text("Internal Server Error", 500);
+	});
 
 	/**
 	 * The site address without the trailing slash: publicUrl when set (online), else this request's own origin and the
@@ -444,7 +449,7 @@ export function createApp(options: AppOptions = {}) {
 		const type = typeParam(args.type);
 		if (args.readme) {
 			if (args.readme.length > MAX_PASTE_BYTES)
-				return { error: "readme is larger than 512 KB." };
+				return { error: "readme is larger than 512 KB.", code: "too_large" };
 			const site = args.website
 				? await fetchWebsite(args.website, websiteOptions)
 				: undefined;
@@ -462,10 +467,11 @@ export function createApp(options: AppOptions = {}) {
 			return {
 				error:
 					"repo must be a GitHub repository: owner/name or its github.com address.",
+				code: "bad_repo",
 			};
 		const r = await loader.get(spec);
-		if (r === undefined) return { error: busy };
-		if (r instanceof GitHubError) return { error: r.message };
+		if (r === undefined) return { error: busy, code: "busy" };
+		if (r instanceof GitHubError) return { error: r.message, code: r.code };
 		const report = score({ ...r, ...(type ? { type } : {}) });
 		return summarize(
 			report,

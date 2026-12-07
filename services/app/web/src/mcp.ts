@@ -50,7 +50,9 @@ export interface Tool {
 		annotations: object;
 	};
 	/** The text to answer, or { error } for a tool error the model should see. */
-	run(args: Record<string, unknown>): Promise<string | { error: string }>;
+	run(
+		args: Record<string, unknown>,
+	): Promise<string | { error: string; code?: string }>;
 }
 
 /** The tools, around one function that scores a repository or a pasted README and answers the report as text. */
@@ -60,7 +62,7 @@ export function readmeTools(
 		readme?: string;
 		type?: string;
 		website?: string;
-	}) => Promise<string | { error: string }>,
+	}) => Promise<string | { error: string; code?: string }>,
 ): Tool[] {
 	return [
 		{
@@ -106,7 +108,10 @@ export function readmeTools(
 				const readme =
 					typeof args.readme === "string" ? args.readme : undefined;
 				if (!repo && !readme)
-					return { error: "Give repo (owner/name) or readme (the Markdown)." };
+					return {
+						error: "Give repo (owner/name) or readme (the Markdown).",
+						code: "no_input",
+					};
 				return scoreText({
 					...(repo ? { repo } : {}),
 					...(readme ? { readme } : {}),
@@ -118,6 +123,11 @@ export function readmeTools(
 			},
 		},
 	];
+}
+
+/** One line in Workers Logs per failure, so the cause can be counted. It carries no input. */
+export function logFailure(code: string) {
+	console.log(JSON.stringify({ event: "failure", code }));
 }
 
 interface JsonRpcRequest {
@@ -210,9 +220,18 @@ async function handleOne(
 						message: `Unknown tool: ${String(params.name)}`,
 					},
 				};
-			const out = await tool.run(
-				(params.arguments as Record<string, unknown>) ?? {},
-			);
+			let out: Awaited<ReturnType<Tool["run"]>>;
+			try {
+				out = await tool.run(
+					(params.arguments as Record<string, unknown>) ?? {},
+				);
+			} catch {
+				out = {
+					error: "Scoring failed. Try again, or paste the README.",
+					code: "exception",
+				};
+			}
+			if (typeof out !== "string") logFailure(out.code ?? "other");
 			return typeof out === "string"
 				? ok({ content: [{ type: "text", text: out }], isError: false })
 				: ok({ content: [{ type: "text", text: out.error }], isError: true });

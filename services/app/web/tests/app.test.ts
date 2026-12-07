@@ -65,7 +65,7 @@ describe("pages", () => {
 				'<a href="https://devhunt.org/tool/readme-score" target="_blank" rel="noopener" title="README Score on DevHunt"><img src="https://devhunt.org/badge/readme-score.svg" alt="README Score - Featured on DevHunt" width="220" height="54" loading="lazy"></a>',
 			);
 			expect(footer).toContain(
-				"no AI, no JavaScript, no cookies, nothing stored",
+				"no AI, no JavaScript, no cookies, your README is never stored",
 			);
 			expect(res.headers.get("content-security-policy")).toContain(
 				"img-src 'self' https://flisk.si https://api.producthunt.com https://devhunt.org;",

@@ -75,6 +75,12 @@ export class GitHubError extends Error {
 		readonly status: 404 | 422 | 503,
 		/** True when GitHub's API limit for this server is used up, so the raw files are read instead. */
 		readonly rateLimited = false,
+		/** What the log records for this failure. Fixed words only: never a repository name or a message. */
+		readonly code: string = rateLimited
+			? "rate_limit"
+			: { 404: "not_found", 422: "no_readme", 503: "github_unavailable" }[
+					status
+				],
 	) {
 		super(message);
 	}
@@ -156,6 +162,11 @@ export async function loadRepo(
 	try {
 		return await loadFromApi(spec, options);
 	} catch (e) {
+		// A link to a folder (/tree/main/docs) parses as the ref "main/docs". Only main and master are retried: git
+		// allows no branch below an existing one, and any other first part could name a different branch.
+		const folder = /^(main|master)\//.exec(spec.ref ?? "");
+		if (folder && e instanceof GitHubError && e.status === 404)
+			return loadRepo({ ...spec, ref: folder[1] }, options);
 		if (e instanceof GitHubError && e.rateLimited)
 			return loadFromRaw(spec, options);
 		throw e;
@@ -329,8 +340,12 @@ async function loadFromApi(
 			Number(res.headers.get("content-length") ?? 0) > MAX_FILE_BYTES
 		)
 			return null;
-		const text = await res.text();
-		return text.length > MAX_FILE_BYTES ? null : { path, text };
+		try {
+			const text = await res.text();
+			return text.length > MAX_FILE_BYTES ? null : { path, text };
+		} catch {
+			return null;
+		}
 	};
 
 	const readmePath = README_FOLDERS.flatMap((folder) =>
