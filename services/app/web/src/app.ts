@@ -18,7 +18,13 @@ import {
 	TtlCache,
 } from "./guard";
 import { type Loaded, RepoLoader } from "./loader";
-import { handleMcp, logFailure, readmeTools } from "./mcp";
+import {
+	handleMcp,
+	isModern,
+	logFailure,
+	readmeTools,
+	versionError,
+} from "./mcp";
 import {
 	aboutPage,
 	badge,
@@ -578,7 +584,13 @@ export function createApp(options: AppOptions = {}) {
 				400,
 			);
 		}
-		const answer = await handleMcp(body, tools);
+		const headers = {
+			version: c.req.header("mcp-protocol-version"),
+			method: c.req.header("mcp-method"),
+		};
+		const refused = versionError(body, headers);
+		if (refused) return c.json(refused, 400);
+		const answer = await handleMcp(body, tools, isModern(body, headers));
 		return answer === undefined ? c.body(null, 202) : c.json(answer);
 	});
 

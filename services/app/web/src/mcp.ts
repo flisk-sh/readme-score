@@ -4,7 +4,32 @@
 import { PROJECT_TYPES } from "./readme/sections";
 import { SITE } from "./site";
 
-const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+/**
+ * The stateless revision: no initialize handshake, and list results say how long they may be cached. A client that
+ * sees it in `server/discover` skips `initialize` and `notifications/initialized`.
+ */
+const MODERN_VERSION = "2026-07-28";
+/** Revisions that open with `initialize`. Still served, because older clients know nothing else. */
+const LEGACY_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+const PROTOCOL_VERSIONS = [MODERN_VERSION, ...LEGACY_VERSIONS];
+
+const META_VERSION = "io.modelcontextprotocol/protocolVersion";
+const META_SERVER_INFO = "io.modelcontextprotocol/serverInfo";
+/** The lists change only with a deploy; an hour keeps them off the hot path without hiding changes. */
+const CACHE_HINT = { ttlMs: 3600 * 1000, cacheScope: "public" } as const;
+/** JSON-RPC codes the 2026-07-28 revision reserves; each is answered with HTTP 400. */
+const HEADER_MISMATCH = -32020;
+const UNSUPPORTED_VERSION = -32022;
+
+const SERVER_INFO = {
+	name: SITE.id,
+	title: `${SITE.name} MCP`,
+	version: "1.0.0",
+};
+const CAPABILITIES = {
+	tools: { listChanged: false },
+	prompts: { listChanged: false },
+};
 
 const PROMPTS = [
 	{
@@ -137,23 +162,84 @@ interface JsonRpcRequest {
 	params?: Record<string, unknown>;
 }
 
+/** The HTTP headers a 2026-07-28 client repeats from the message. */
+export interface McpHeaders {
+	version?: string;
+	method?: string;
+}
+
+function metaVersion(message: JsonRpcRequest): string | undefined {
+	const meta = message.params?._meta as Record<string, unknown> | undefined;
+	const version = meta?.[META_VERSION];
+	return typeof version === "string" ? version : undefined;
+}
+
+/** True when the request speaks 2026-07-28, by its own `_meta` or, failing that, by the MCP-Protocol-Version header. */
+export function isModern(body: unknown, headers: McpHeaders): boolean {
+	if (!body || typeof body !== "object" || Array.isArray(body)) return false;
+	return (
+		(metaVersion(body as JsonRpcRequest) ?? headers.version) === MODERN_VERSION
+	);
+}
+
+/**
+ * The error to send with HTTP 400 when a request names a version in `_meta` that this server does not speak, or when
+ * its headers disagree with its body. Requests with no `_meta` version are from before 2026-07-28 and are answered as
+ * they always were.
+ */
+export function versionError(
+	body: unknown,
+	headers: McpHeaders,
+): object | undefined {
+	if (!body || typeof body !== "object" || Array.isArray(body))
+		return undefined;
+	const message = body as JsonRpcRequest;
+	const version = metaVersion(message);
+	if (version === undefined) return undefined;
+	const error = (code: number, text: string, data?: object) => ({
+		jsonrpc: "2.0",
+		id: message.id ?? null,
+		error: { code, message: text, ...(data ? { data } : {}) },
+	});
+	if (headers.version !== undefined && headers.version !== version)
+		return error(
+			HEADER_MISMATCH,
+			"MCP-Protocol-Version header does not match the request",
+		);
+	if (!PROTOCOL_VERSIONS.includes(version))
+		return error(UNSUPPORTED_VERSION, "Unsupported protocol version", {
+			supported: PROTOCOL_VERSIONS,
+			requested: version,
+		});
+	if (headers.method !== undefined && headers.method !== message.method)
+		return error(
+			HEADER_MISMATCH,
+			"Mcp-Method header does not match the request",
+		);
+	return undefined;
+}
+
 /** Answers one JSON-RPC message (or a batch); undefined when nothing is to be sent back (notifications). */
 export async function handleMcp(
 	body: unknown,
 	tools: Tool[],
+	modern = false,
 ): Promise<unknown> {
 	if (Array.isArray(body)) {
 		const answers = (
-			await Promise.all(body.map((m) => handleOne(m as JsonRpcRequest, tools)))
+			await Promise.all(
+				body.map((m) => handleOne(m as JsonRpcRequest, tools, false)),
+			)
 		).filter((a) => a !== undefined);
 		return answers.length ? answers : undefined;
 	}
-	return handleOne(body as JsonRpcRequest, tools);
+	return handleOne(body as JsonRpcRequest, tools, modern);
 }
 
 async function handleOne(
 	message: JsonRpcRequest,
 	TOOLS: Tool[],
+	modern: boolean,
 ): Promise<unknown> {
 	if (
 		!message ||
@@ -167,32 +253,54 @@ async function handleOne(
 		};
 	const { id, method, params = {} } = message;
 	if (id === undefined || id === null) return undefined;
-	const ok = (result: unknown) => ({ jsonrpc: "2.0", id, result });
+	// 2026-07-28 wants `resultType` on every result and asks for the server's name beside it. Older clients get the
+	// result exactly as before.
+	const ok = (result: object) => ({
+		jsonrpc: "2.0",
+		id,
+		result: modern
+			? {
+					resultType: "complete",
+					...result,
+					_meta: { [META_SERVER_INFO]: SERVER_INFO },
+				}
+			: result,
+	});
+	const cached = (result: object) =>
+		ok(modern ? { ...result, ...CACHE_HINT } : result);
 	switch (method) {
 		case "initialize": {
 			const asked = String(params.protocolVersion ?? "");
 			return ok({
-				protocolVersion: PROTOCOL_VERSIONS.includes(asked)
+				// The handshake only exists before 2026-07-28, so it never agrees on that revision.
+				protocolVersion: LEGACY_VERSIONS.includes(asked)
 					? asked
-					: PROTOCOL_VERSIONS[0],
-				capabilities: {
-					tools: { listChanged: false },
-					prompts: { listChanged: false },
-				},
-				serverInfo: {
-					name: SITE.id,
-					title: `${SITE.name} MCP`,
-					version: "1.0.0",
-				},
+					: LEGACY_VERSIONS[0],
+				capabilities: CAPABILITIES,
+				serverInfo: SERVER_INFO,
 				instructions: SITE.description,
 			});
 		}
+		// The first call a 2026-07-28 client makes. One that finds its version in the list goes straight to tools/list.
+		case "server/discover":
+			return {
+				jsonrpc: "2.0",
+				id,
+				result: {
+					resultType: "complete",
+					supportedVersions: PROTOCOL_VERSIONS,
+					capabilities: CAPABILITIES,
+					instructions: SITE.description,
+					_meta: { [META_SERVER_INFO]: SERVER_INFO },
+					...CACHE_HINT,
+				},
+			};
 		case "ping":
 			return ok({});
 		case "tools/list":
-			return ok({ tools: TOOLS.map((t) => t.definition) });
+			return cached({ tools: TOOLS.map((t) => t.definition) });
 		case "prompts/list":
-			return ok({ prompts: PROMPTS });
+			return cached({ prompts: PROMPTS });
 		case "prompts/get": {
 			const prompt = getPrompt(
 				String(params?.name ?? ""),
