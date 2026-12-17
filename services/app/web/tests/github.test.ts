@@ -224,6 +224,39 @@ describe("loadRepo", () => {
 		expect(r.note).toBe("GitHub's API limit for this server is used up");
 	});
 
+	it("drops a token GitHub refuses, reports it once, and still reads the repository", async () => {
+		const gh = fakeGitHub([ROWCOUNT]);
+		const refusing = (
+			anonymous: typeof globalThis.fetch,
+		): typeof globalThis.fetch =>
+			((input: RequestInfo | URL, init?: RequestInit) =>
+				(init?.headers as Record<string, string>)?.authorization
+					? Promise.resolve(new Response("Bad credentials", { status: 401 }))
+					: anonymous(input, init)) as typeof globalThis.fetch;
+		let rejected = 0;
+		const options = { token: "expired", onTokenRejected: () => rejected++ };
+		const full = await loadRepo(
+			{ owner: "acme", name: "rowcount" },
+			{ ...options, fetch: refusing(gh.fetch) },
+		);
+		expect([full.repo?.sha, full.withoutTree, rejected]).toEqual([
+			"a".repeat(40),
+			undefined,
+			1,
+		]);
+		// With the anonymous limit spent as well, the raw files are read.
+		const limited = fakeGitHub([ROWCOUNT], { "https://api.github.com/": 403 });
+		const raw = await loadRepo(
+			{ owner: "acme", name: "rowcount" },
+			{ ...options, fetch: refusing(limited.fetch) },
+		);
+		expect([raw.readmePath, raw.repo?.sha, rejected]).toEqual([
+			"README.md",
+			"HEAD",
+			2,
+		]);
+	});
+
 	it("sends the token to the API only", async () => {
 		const seen: [string, string | undefined][] = [];
 		const gh = fakeGitHub([ROWCOUNT]);

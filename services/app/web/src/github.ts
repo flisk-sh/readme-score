@@ -86,9 +86,14 @@ export class GitHubError extends Error {
 	}
 }
 
+/** The failure code for a token GitHub answers 401 to. */
+export const TOKEN_REJECTED = "token_rejected";
+
 export interface GitHubOptions {
 	/** A token raises the limit from 60 to 5,000 API calls an hour. A fine-grained token with no permissions is enough. */
 	token?: string;
+	/** Called when GitHub refuses the token (expired or revoked), so the owner can see it in the log. */
+	onTokenRejected?: () => void;
 	fetch?: typeof fetch;
 	timeoutMs?: number;
 	/** How the product's website is read; false leaves it out. */
@@ -153,7 +158,8 @@ async function pool<T, R>(
  * The repository's files for the checks. When GitHub's API limit for this server is used up (an IP shared with other
  * hosts can spend it before this server asks), the README and manifests are read from raw.githubusercontent.com at
  * the ref instead, which that limit does not count. That read has no file tree and no About description, so the checks
- * that need them are skipped and the report says why.
+ * that need them are skipped and the report says why. A token GitHub refuses is dropped and the read starts again
+ * without it, so an expired token costs the higher limit and not the report.
  */
 export async function loadRepo(
 	spec: RepoSpec,
@@ -167,6 +173,10 @@ export async function loadRepo(
 		const folder = /^(main|master)\//.exec(spec.ref ?? "");
 		if (folder && e instanceof GitHubError && e.status === 404)
 			return loadRepo({ ...spec, ref: folder[1] }, options);
+		if (e instanceof GitHubError && e.code === TOKEN_REJECTED) {
+			options.onTokenRejected?.();
+			return loadRepo(spec, { ...options, token: undefined });
+		}
 		if (e instanceof GitHubError && e.rateLimited)
 			return loadFromRaw(spec, options);
 		throw e;
@@ -279,6 +289,13 @@ async function loadFromApi(
 			);
 		if (res.status === 409)
 			throw new GitHubError(`${spec.owner}/${spec.name} is empty.`, 422);
+		if (res.status === 401 && options.token)
+			throw new GitHubError(
+				"GitHub refused this server's token.",
+				503,
+				false,
+				TOKEN_REJECTED,
+			);
 		if (res.status === 403 || res.status === 429) {
 			const reset = Number(res.headers.get("x-ratelimit-reset"));
 			const at = reset
