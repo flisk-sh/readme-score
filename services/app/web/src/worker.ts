@@ -1,8 +1,11 @@
 // Cloudflare Worker entry: the same Hono app as index.ts, served from the edge instead of a container.
 // Settings come from [vars] in wrangler.toml (PUBLIC_URL, TRUST_PROXY, CALLS_PER_MINUTE); GITHUB_TOKEN is an optional
 // secret (`bunx wrangler@4 secret put GITHUB_TOKEN`).
+
 import { createApp } from "./app";
+import { TOKEN_REJECTED } from "./github";
 import { parseProxyMode } from "./guard";
+import { logFailure } from "./mcp";
 import { withSecurityHeaders } from "./security-headers";
 
 interface Env {
@@ -51,7 +54,10 @@ function handle(
 			badgeCache: (
 				globalThis.caches as (CacheStorage & { default?: Cache }) | undefined
 			)?.default,
-			github: { token: env.GITHUB_TOKEN || undefined },
+			github: {
+				token: env.GITHUB_TOKEN || undefined,
+				onTokenRejected: () => logFailure(TOKEN_REJECTED),
+			},
 		});
 		return app.fetch(request, env, ctx as never);
 	}

@@ -33,6 +33,8 @@ Without it, the whole Worker shares GitHub's 60 calls an hour, which is 20 repos
 1. GitHub → Settings → Developer settings → Fine-grained tokens → public repositories, read-only, no permissions.
 2. From `services/app/web`: `bunx wrangler@4 secret put GITHUB_TOKEN`, and paste the token.
 
+When the token expires or is revoked, scoring keeps working without it, at the lower limit. Workers Logs then shows `{"event":"failure","code":"token_rejected"}`: repeat the two steps above with a new token.
+
 For local runs of the Worker (`bunx wrangler@4 dev`), put it in `services/app/web/.dev.vars` as `GITHUB_TOKEN=...`. That file is git-ignored; never commit it.
 
 ## Check it
