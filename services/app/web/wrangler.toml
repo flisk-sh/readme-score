@@ -7,6 +7,11 @@ compatibility_date = "2026-10-01"
 compatibility_flags = ["nodejs_compat"]
 routes = [{ pattern = "readme.flisk.si", custom_domain = true }]
 
+# The answers to a Claude session's two opening questions, as files (see tests/mcp-lists.test.ts). Cloudflare serves files without
+# running the Worker, so they do not use the free plan's daily requests. A redirect rule on the zone sends clients there.
+[assets]
+directory = "./public"
+
 # Workers Logs holds the failure codes from logFailure(). Per-request logs stay off.
 [observability.logs]
 enabled = true
