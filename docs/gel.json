@@ -108,5 +108,9 @@
       "metric": "pull requests merged in 30 days",
       "target": 10
     }
+  },
+  "mcp_server": {
+    "url": "https://readme.flisk.si/mcp",
+    "max_age_days": 7
   }
 }
