@@ -1,7 +1,9 @@
 version: 2
 updates:
+  # the workspace's one bun.lock is at the root: from /services/app/web Dependabot bumped package.json without it,
+  # and every frozen install then failed
   - package-ecosystem: bun
-    directory: /services/app/web
+    directory: /
     schedule:
       interval: weekly
   - package-ecosystem: docker
