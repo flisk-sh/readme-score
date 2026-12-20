@@ -37,7 +37,15 @@ export function proseWords(markdown: string): number {
 		.replace(/<!--[\s\S]*?-->/g, " ")
 		.replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
 		.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-		.replace(/<[^>]+>/g, " ")
+		.split("<")
+		.map((part, i) =>
+			!i
+				? part
+				: /^[\s\d=-]/.test(part)
+					? "<" + part
+					: " " + part.slice(part.indexOf(">") + 1),
+		)
+		.join("")
 		.replace(/&#?\w+;/g, " ")
 		.split(/\s+/)
 		.filter((w) => /[\p{L}\p{N}]/u.test(w)).length;

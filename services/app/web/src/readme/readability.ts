@@ -36,7 +36,15 @@ const inline = (line: string) =>
 		.replace(/`[^`\n]*`/g, " ")
 		.replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
 		.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-		.replace(/<[^>]+>/g, " ")
+		.split("<")
+		.map((part, i) =>
+			!i
+				? part
+				: /^[\s\d=-]/.test(part)
+					? "<" + part
+					: " " + part.slice(part.indexOf(">") + 1),
+		)
+		.join("")
 		.replace(/&#?\w+;/g, " ");
 
 const sentenceLine = (l: string) =>
@@ -56,7 +64,15 @@ export function prose(markdown: string): string {
 		.replace(/`[^`\n]*`/g, " ")
 		.replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
 		.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-		.replace(/<[^>]+>/g, " ")
+		.split("<")
+		.map((part, i) =>
+			!i
+				? part
+				: /^[\s\d=-]/.test(part)
+					? "<" + part
+					: " " + part.slice(part.indexOf(">") + 1),
+		)
+		.join("")
 		.replace(/&#?\w+;/g, " ")
 		.split("\n")
 		.filter((l) => !/^\s*\|/.test(l))

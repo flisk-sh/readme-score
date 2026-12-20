@@ -29,7 +29,15 @@ export function nameSpellings(markdown: string, name: string): Spelling[] {
 		const text = raw
 			.replace(/`[^`]*`/g, " ")
 			.replace(/\]\([^)]*\)/g, "] ")
-			.replace(/<[^>]+>/g, " ")
+			.split("<")
+			.map((part, i) =>
+				!i
+					? part
+					: /^[\s\d=-]/.test(part)
+						? "<" + part
+						: " " + part.slice(part.indexOf(">") + 1),
+			)
+			.join("")
 			.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, " ")
 			.replace(/\S*[/\\]\S*/g, " ");
 		for (const m of text.matchAll(/[\p{L}\p{N}][\p{L}\p{N}_-]*/gu)) {

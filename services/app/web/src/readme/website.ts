@@ -46,7 +46,15 @@ export const MAX_CODE_ELEMENTS = 40;
 const decodeCode = (s: string) =>
 	s
 		.replace(/<br\s*\/?>/gi, "\n")
-		.replace(/<[^>]+>/g, "")
+		.split("<")
+		.map((part, i) =>
+			!i
+				? part
+				: /^[\s\d=-]/.test(part)
+					? "<" + part
+					: part.slice(part.indexOf(">") + 1),
+		)
+		.join("")
 		.split("\n")
 		.map((l) => decode(l))
 		.filter(Boolean)
@@ -72,11 +80,37 @@ export function readWebsite(html: string, url: string): Website {
 	const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1];
 	return {
 		url,
-		title: title ? decode(title.replace(/<[^>]+>/g, " ")) || null : null,
+		title: title
+			? decode(
+					title
+						.split("<")
+						.map((part, i) =>
+							!i
+								? part
+								: /^[\s\d=-]/.test(part)
+									? "<" + part
+									: " " + part.slice(part.indexOf(">") + 1),
+						)
+						.join(""),
+				) || null
+			: null,
 		ogTitle: meta(html, "property", "og:title"),
 		description: meta(html, "name", "description"),
 		ogDescription: meta(html, "property", "og:description"),
-		h1: h1 ? decode(h1.replace(/<[^>]+>/g, " ")) || null : null,
+		h1: h1
+			? decode(
+					h1
+						.split("<")
+						.map((part, i) =>
+							!i
+								? part
+								: /^[\s\d=-]/.test(part)
+									? "<" + part
+									: " " + part.slice(part.indexOf(">") + 1),
+						)
+						.join(""),
+				) || null
+			: null,
 		code: [...html.matchAll(/<(pre|code)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
 			.map((m) => decodeCode(m[2]))
 			.filter(Boolean)
@@ -129,7 +163,20 @@ const wordCount = (t: string) =>
 
 /** A line that is mostly links: a navigation row or a row of language links, not part of the pitch. */
 export function isLinkRow(line: string): boolean {
-	const all = wordCount(plainText(line.replace(/<[^>]+>/g, " ")));
+	const all = wordCount(
+		plainText(
+			line
+				.split("<")
+				.map((part, i) =>
+					!i
+						? part
+						: /^[\s\d=-]/.test(part)
+							? "<" + part
+							: " " + part.slice(part.indexOf(">") + 1),
+				)
+				.join(""),
+		),
+	);
 	const linked = [...line.matchAll(/\[([^\]]*)\]\([^)]*\)/g)].reduce(
 		(n, m) => n + wordCount(plainText(m[1])),
 		0,
@@ -166,7 +213,18 @@ export function readmePitch(markdown: string): { text: string; line: number } {
 			continue;
 		}
 		if (!l.trim() || isLinkRow(l)) continue;
-		const text = plainText(l.replace(/<[^>]+>/g, " "));
+		const text = plainText(
+			l
+				.split("<")
+				.map((part, i) =>
+					!i
+						? part
+						: /^[\s\d=-]/.test(part)
+							? "<" + part
+							: " " + part.slice(part.indexOf(">") + 1),
+				)
+				.join(""),
+		);
 		if (!/\p{L}/u.test(text)) continue;
 		start ||= i + 1;
 		prose++;
