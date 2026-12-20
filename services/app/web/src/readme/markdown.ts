@@ -85,7 +85,15 @@ export function plainText(markdown: string): string {
 		.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
 		.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
 		.replace(/\[([^\]]*)\]\[[^\]]*\]/g, "$1")
-		.replace(/<[^>]+>/g, "")
+		.split("<")
+		.map((part, i) =>
+			!i
+				? part
+				: /^[\s\d=-]/.test(part)
+					? "<" + part
+					: part.slice(part.indexOf(">") + 1),
+		)
+		.join("")
 		.replace(/`+/g, "")
 		.replace(/(\*\*|__)(.+?)\1/g, "$2")
 		.replace(/(^|\W)[*_](\S(?:.*?\S)?)[*_](?=\W|$)/g, "$1$2")

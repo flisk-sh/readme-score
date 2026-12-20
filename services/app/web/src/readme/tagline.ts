@@ -25,7 +25,15 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function normalise(text: string, names: string[] = []): string {
 	let t = String(text)
 		.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-		.replace(/<[^>]+>/g, " ")
+		.split("<")
+		.map((part, i) =>
+			!i
+				? part
+				: /^[\s\d=-]/.test(part)
+					? "<" + part
+					: " " + part.slice(part.indexOf(">") + 1),
+		)
+		.join("")
 		.replace(/https?:\/\/\S+/g, " ")
 		.trim();
 	for (const name of names) {
