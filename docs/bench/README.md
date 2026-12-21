@@ -5,16 +5,16 @@ A visitor enters a repository and waits for a score. The number that matches the
 for every miss") and that a script can read without a login is how long that wait is.
 
 - **Metric:** median seconds from a repository name to a finished score, on the live site.
-- **How it is measured:** `node bench/north-star.mjs` calls `https://readme.flisk.si/api/score?repo=<owner/name>` once for
+- **How it is measured:** `node docs/bench/north-star.mjs` calls `https://readme.flisk.si/api/score?repo=<owner/name>` once for
   each of 10 fixed public repositories (`REPOS` in the script), one after the other, and times each full answer (GitHub read,
-  scoring, JSON). The median is the value. `gel north-star --measure` runs it and writes `bench/north-star.json`.
-- **Baseline:** `bench/baseline.json`, the median of the first run of this same script (`--record-baseline`, 2026-11-29): a
+  scoring, JSON). The median is the value. `gel north-star --measure` runs it and writes `docs/bench/north-star.json`.
+- **Baseline:** `docs/bench/baseline.json`, the median of the first run of this same script (`--record-baseline`, 2026-11-29): a
   prior run of the same measurement. There is no other keyless site that scores a README with fixes, so there is no outside
   alternative to time.
 - **Target:** ratio 1.5, lower is better: a score in two thirds of the launch time, about 0.95 s. A fresh run is expected to
   land near the baseline, so the target is **not met** until the site gets faster (reading the README and tree in parallel,
   or keeping recent GitHub reads, are the obvious levers).
-- **The brief:** `docs/gel.json` "brief" answers what, who, why, how, where and when, and `node bench/brief.mjs` writes the six
+- **The brief:** `docs/gel.json` "brief" answers what, who, why, how, where and when, and `node docs/bench/brief.mjs` writes the six
   numbers to `docs/brief.json`, each with the URL or file it was read from. Nothing is typed by hand.
 
 **Limits:**
