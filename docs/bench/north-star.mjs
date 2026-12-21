@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // North star: seconds from a repository name to a finished README score, on the live site.
-//   node bench/north-star.mjs                  measure; the last line printed is the JSON `gel north-star --measure` stores
-//   node bench/north-star.mjs --record-baseline  measure and write bench/baseline.json (done once, at launch of this metric)
+//   node docs/bench/north-star.mjs                  measure; the last line printed is the JSON `gel north-star --measure` stores
+//   node docs/bench/north-star.mjs --record-baseline  measure and write docs/bench/baseline.json (done once, at launch of this metric)
 // For each repository in REPOS it calls https://readme.flisk.si/api/score?repo=<owner/name> once, one after another,
 // and times the whole answer (GitHub read, scoring, JSON). value = the median of those times, in seconds.
-// baseline = bench/baseline.json: the median of the first run of this same script, kept as the prior run to beat.
+// baseline = docs/bench/baseline.json: the median of the first run of this same script, kept as the prior run to beat.
 // No login, no key. Public repositories only.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -47,7 +47,7 @@ export async function measure(repos = REPOS) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const r = await measure();
   if (process.argv.includes("--record-baseline")) {
-    writeFileSync(join(here, "baseline.json"), JSON.stringify({ value: r.value, unit: r.unit, repos: r.repos, measuredAt: new Date().toISOString(), note: "first run of bench/north-star.mjs: the prior run later runs are compared with" }, null, 2) + "\n");
+    writeFileSync(join(here, "baseline.json"), JSON.stringify({ value: r.value, unit: r.unit, repos: r.repos, measuredAt: new Date().toISOString(), note: "first run of docs/bench/north-star.mjs: the prior run later runs are compared with" }, null, 2) + "\n");
     console.log(JSON.stringify(r));
   } else {
     const base = JSON.parse(readFileSync(join(here, "baseline.json"), "utf8"));

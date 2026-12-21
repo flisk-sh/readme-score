@@ -53,7 +53,8 @@ const glyph = (c: Check) =>
 const pts = (c: Check) =>
 	c.pass === null ? "" : `${round(c.points)}/${c.max}`;
 const round = (n: number) => Math.round(n * 10) / 10;
-const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
+const cell = (s: string) =>
+	s.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
 const failing = (r: Report) =>
 	r.groups.flatMap((g) => g.checks).filter((c) => c.pass === false);
 

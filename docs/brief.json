@@ -3,7 +3,7 @@
     "value": 1.48,
     "unit": "seconds to a finished score",
     "measuredAt": "2026-11-29",
-    "source": "bench/north-star.json"
+    "source": "docs/bench/north-star.json"
   },
   "who": {
     "value": 7,
@@ -15,13 +15,13 @@
     "value": 10,
     "unit": "of 10 popular READMEs score under 80",
     "measuredAt": "2026-11-29",
-    "source": "bench/north-star.json"
+    "source": "docs/bench/north-star.json"
   },
   "how": {
     "value": 0.713,
     "unit": "share of failing checks that name a line and a fix",
     "measuredAt": "2026-11-29",
-    "source": "bench/north-star.json"
+    "source": "docs/bench/north-star.json"
   },
   "where": {
     "value": 1,
