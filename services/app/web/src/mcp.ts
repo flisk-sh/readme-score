@@ -224,22 +224,25 @@ export async function handleMcp(
 	body: unknown,
 	tools: Tool[],
 	modern = false,
+	/** Told the name of each known tool that is called. It must not throw or be waited for. */
+	onCall?: (tool: string) => void,
 ): Promise<unknown> {
 	if (Array.isArray(body)) {
 		const answers = (
 			await Promise.all(
-				body.map((m) => handleOne(m as JsonRpcRequest, tools, false)),
+				body.map((m) => handleOne(m as JsonRpcRequest, tools, false, onCall)),
 			)
 		).filter((a) => a !== undefined);
 		return answers.length ? answers : undefined;
 	}
-	return handleOne(body as JsonRpcRequest, tools, modern);
+	return handleOne(body as JsonRpcRequest, tools, modern, onCall);
 }
 
 async function handleOne(
 	message: JsonRpcRequest,
 	TOOLS: Tool[],
 	modern: boolean,
+	onCall?: (tool: string) => void,
 ): Promise<unknown> {
 	if (
 		!message ||
@@ -328,6 +331,7 @@ async function handleOne(
 						message: `Unknown tool: ${String(params.name)}`,
 					},
 				};
+			onCall?.(tool.definition.name);
 			let out: Awaited<ReturnType<Tool["run"]>>;
 			try {
 				out = await tool.run(
