@@ -150,6 +150,27 @@ describe("pages", () => {
 		expect(lib).toContain("Type chosen on this page.");
 	});
 
+	it("draws the README with marks that lead to its numbered fixes", async () => {
+		const html = await (await app.request("/acme/bare")).text();
+		expect(html).toContain('<svg class="sheet"');
+		const targets = [...html.matchAll(/href="#(fix-\d+)"/g)].map((m) => m[1]);
+		expect(targets.length).toBeGreaterThan(0);
+		for (const id of targets) expect(html).toContain(`<li id="${id}">`);
+		// The home page's sample has marks but no fixes to link to.
+		const home = await (await app.request("/")).text();
+		expect(home).toContain('class="s-mark"');
+		expect(home).not.toContain('href="#fix-');
+	});
+
+	it("says what the first fixes would do to the score", async () => {
+		const html = await (await app.request("/acme/bare")).text();
+		expect(html).toMatch(
+			/The first 3 of \d+ fixes would take it to <b>\d+<\/b>\./,
+		);
+		const done = await (await app.request("/acme/rowcount")).text();
+		expect(done).toContain("Every check that applies passes.");
+	});
+
 	it("redirects another spelling of a repository to GitHub's own", async () => {
 		const res = await app.request("/ACME/RowCount.git");
 		expect(res.status).toBe(301);

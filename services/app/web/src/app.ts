@@ -267,6 +267,7 @@ export function createApp(options: AppOptions = {}) {
 					...(type ? { type } : {}),
 					...(site ? { website: site } : {}),
 				}),
+				{ readme },
 			),
 		);
 	});
@@ -652,6 +653,7 @@ export function createApp(options: AppOptions = {}) {
 		return c.html(
 			resultPage(baseOf(c), score({ ...input, ...(type ? { type } : {}) }), {
 				path: canonical,
+				readme: input.readme,
 			}),
 		);
 	};

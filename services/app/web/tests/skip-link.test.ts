@@ -9,7 +9,7 @@ describe("skip to content link", () => {
 		const html = homePage(base);
 		expect(html).toContain(`<body>\n${skip}`);
 		expect(html.indexOf(skip)).toBeLessThan(
-			html.indexOf('<header class="top stage"'),
+			html.indexOf('<header class="top"'),
 		);
 	});
 
