@@ -629,7 +629,9 @@ export function createApp(options: AppOptions = {}) {
 		const spec = parseRepo(requested);
 		if (!spec) return c.html(notFoundPage(baseOf(c)), 404);
 		const type = typeParam(c.req.query("type"));
-		const loaded = await load(c, spec);
+		// ?fresh=1 is "score it again" after a push: GitHub is asked again and nothing is kept.
+		const fresh = c.req.query("fresh") === "1";
+		const loaded = await load(c, spec, fresh);
 		if (loaded === undefined)
 			return c.html(errorPage(baseOf(c), busy, specPath(spec)), 429);
 		if (loaded instanceof GitHubError)
@@ -649,7 +651,7 @@ export function createApp(options: AppOptions = {}) {
 				`${rootOf(c)}/${canonical}${type ? `?type=${type}` : ""}`,
 				301,
 			);
-		c.header("cache-control", "public, max-age=600");
+		c.header("cache-control", fresh ? "no-store" : "public, max-age=600");
 		return c.html(
 			resultPage(baseOf(c), score({ ...input, ...(type ? { type } : {}) }), {
 				path: canonical,

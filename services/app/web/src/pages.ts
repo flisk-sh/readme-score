@@ -79,6 +79,7 @@ details.paste form{display:grid;gap:10px;margin-top:12px}textarea{width:100%;min
 .repo-name{margin:0;font-size:20px;font-weight:650;overflow-wrap:anywhere}.at{margin:2px 0 26px;color:var(--muted);font-size:14px}.at code{font:13px var(--mono)}
 h1.score{font-size:clamp(88px,13vw,136px);line-height:.86;font-weight:780;letter-spacing:-.06em;margin:0;color:var(--g);font-variant-numeric:tabular-nums}.score small{font-size:.26em;letter-spacing:-.01em;font-weight:600;color:var(--muted);margin-left:.2em}
 .grade{font-weight:700;color:var(--g)}
+.next{margin:0 0 22px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.next .k{margin:0 0 4px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.next h2{margin:0 0 6px;font-size:19px}.next .fix{margin:0 0 8px}.next pre{margin:8px 0}.next .then{margin:10px 0 0;font-size:15px}.keep img{display:block;margin:8px 0}.keep pre{margin:0}
 .verdict{font-size:20px;line-height:1.45;margin:20px 0 22px;max-width:34ch;text-wrap:pretty}
 .bars{list-style:none;margin:30px 0 0;padding:0;border-top:1px solid var(--line)}.bars a,.bars div{display:grid;grid-template-columns:11em 1fr 5.6em;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:15px}.bars a:hover{background:var(--sunk)}
 .track{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}.track i{display:block;height:100%;background:var(--pass)}.lost .track{background:color-mix(in srgb,var(--fail) 45%,var(--sunk))}
@@ -438,11 +439,20 @@ export function resultPage(
 		? `<figure class="page"><figcaption><span>${esc(r.readme.path)}</span><span>${r.readme.lines} lines</span></figcaption>${sheet(opts.readme, marksOf(fails))}</figure>`
 		: "";
 	const embed = r.repo
-		? `<h2>Badge, API and MCP</h2>
-<pre>[![README score](${esc(base)}/badge/${esc(`${r.repo.owner}/${r.repo.name}`)}.svg)](${esc(base)}/${esc(`${r.repo.owner}/${r.repo.name}`)})
-curl '${esc(base)}/api/score?repo=${esc(`${r.repo.owner}/${r.repo.name}`)}'
-claude mcp add --transport http ${SITE.id} ${esc(base)}/mcp</pre>
-<p><img src="${root}/badge/${esc(`${r.repo.owner}/${r.repo.name}`)}.svg" alt="README score badge for ${esc(`${r.repo.owner}/${r.repo.name}`)}" width="140" height="20"></p>`
+		? `<h2>API and MCP</h2>
+<pre>curl '${esc(base)}/api/score?repo=${esc(`${r.repo.owner}/${r.repo.name}`)}'
+claude mcp add --transport http ${SITE.id} ${esc(base)}/mcp</pre>`
+		: "";
+	const top = fails[0];
+	const rescore = opts.path
+		? `<a href="${root}/${opts.path}?${r.type.chosen ? `type=${r.type.type}&amp;` : ""}fresh=1">score it again</a>`
+		: "paste it again above";
+	const next = top
+		? `<div class="next" id="next"><p class="k">Fix this first · +${lost(r, top).toFixed(1)} points</p><h2>${esc(top.title)}</h2>${top.fix ? `<p class="fix">${esc(top.fix)}</p>` : ""}${top.snippet ? `<pre>${esc(top.snippet)}</pre>` : ""}<p class="then">Then ${rescore}: this one alone takes it to <b>${Math.round((100 * (r.earned + top.max - top.points)) / r.available)}</b>.</p></div>`
+		: "";
+	const slug = r.repo ? `${r.repo.owner}/${r.repo.name}` : "";
+	const keep = r.repo
+		? `<div class="next keep" id="badge"><p class="k">Keep your score</p><img src="${root}/badge/${esc(slug)}.svg" alt="README score badge for ${esc(slug)}" width="140" height="20"><pre>[![README score](${esc(base)}/badge/${esc(slug)}.svg)](${esc(base)}/${esc(slug)})</pre><p class="then">Put this line in your README. The badge follows every score.</p></div>`
 		: "";
 	return layout(
 		base,
@@ -450,7 +460,9 @@ claude mcp add --transport http ${SITE.id} ${esc(base)}/mcp</pre>
 		`<div class="wrap"><section class="two g-${r.grade}"><div>${subject}
 <h1 class="score">${r.score}<small>/100</small></h1>
 <p class="verdict"><span class="grade">Grade ${r.grade}.</span> ${verdict(r, fails)}</p>
+${next}
 ${fails.length ? `<a class="btn" href="${esc(fixAllInClaude(r, opts.path ? `${base}/${opts.path}` : undefined))}" target="_blank" rel="noopener">Fix all in Claude Code</a>` : ""}
+${keep}
 ${groupBars(r)}
 ${types}<p class="types">${esc(r.type.chosen ? "Type chosen on this page." : `Detected: ${r.type.reason}.`)}</p></div>
 ${page}</section>
