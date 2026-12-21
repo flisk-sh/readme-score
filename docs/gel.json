@@ -79,7 +79,8 @@
     "docker-pip-binary": "report",
     "vite-client-types": "report",
     "endowment": "report",
-    "shared-files": "block"
+    "shared-files": "block",
+    "workflow-pipe-to-shell": "report"
   },
   "status": "production",
   "owner": "@odykyi",
