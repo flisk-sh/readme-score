@@ -85,7 +85,7 @@ version runs that package instead). Outputs: `score`, `grade`, `passed`, `report
 
 ## Prerequisites
 
-- [Bun](https://bun.sh/) 1.4 or newer (`bun --version`; CI runs 1.4.3). Nothing else: no database and no API key.
+- [Bun](https://bun.sh/) 1.4 or newer (`bun --version`; CI runs 1.4.3). Nothing else: no database and no API key. (The deployed Worker keeps one thing: a count of MCP tool calls, a tool name and a total in a Durable Object, `GET /api/count`.)
 - For `flisk up` only: Docker, Tilt and the [Flisk CLI](https://github.com/flisk-sh/flisk-cli).
 
 ## Installation

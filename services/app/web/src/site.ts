@@ -51,7 +51,7 @@ export const SITE = {
 		},
 		{
 			q: "What is stored?",
-			a: "Nothing on disk. A repository's result is kept in memory for ten minutes, so a shared link does not ask GitHub again, then forgotten. A pasted README is scored and dropped. A failed request is logged as an error code, without the README or the repository name. No cookies.",
+			a: "Nothing about a README or a repository is kept on disk. A repository's result is kept in memory for ten minutes, so a shared link does not ask GitHub again, then forgotten. A pasted README is scored and dropped. A failed request is logged as an error code, without the README or the repository name. No cookies. MCP tool calls are counted: a tool name and a total in Cloudflare Durable Object storage, nothing about the call, public at /api/count.",
 		},
 		{
 			q: "Where do the checks come from?",

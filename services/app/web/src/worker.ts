@@ -3,21 +3,35 @@
 // secret (`bunx wrangler@4 secret put GITHUB_TOKEN`).
 
 import { createApp } from "./app";
+import { addCall, CallCounter, totalCalls } from "./counter.js";
 import { TOKEN_REJECTED } from "./github";
 import { parseProxyMode } from "./guard";
 import { logFailure } from "./mcp";
 import { withSecurityHeaders } from "./security-headers";
+
+export { CallCounter };
+
+/** The part of a Durable Object namespace that src/counter.js uses. */
+interface CounterNamespace {
+	idFromName(name: string): unknown;
+	// biome-ignore lint/suspicious/noExplicitAny: the id type is the runtime's
+	get(id: any): { fetch(url: string, init?: RequestInit): Promise<Response> };
+}
 
 interface Env {
 	PUBLIC_URL?: string;
 	TRUST_PROXY?: string;
 	CALLS_PER_MINUTE?: string;
 	GITHUB_TOKEN?: string;
+	/** The Durable Object that counts MCP tool calls (src/counter.js): a tool name and a number. */
+	COUNTER?: CounterNamespace;
 }
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 let app: ReturnType<typeof createApp> | undefined;
+/** The count's Durable Object, taken from the newest request: the app is built once and outlives its first request. */
+let counter: CounterNamespace | undefined;
 
 export default {
 	async fetch(request: Request, env: Env, ctx: unknown): Promise<Response> {
@@ -47,10 +61,15 @@ function handle(
 			return Response.redirect(url.toString(), 301);
 		}
 
+		counter = env.COUNTER;
 		app ??= createApp({
 			publicUrl: env.PUBLIC_URL || undefined,
 			proxy: parseProxyMode(env.TRUST_PROXY),
 			callsPerMinute: Number(env.CALLS_PER_MINUTE) || undefined,
+			onCall: (tool, run) => {
+				if (counter) run.waitUntil(addCall(counter, tool));
+			},
+			totalCalls: async () => (counter ? totalCalls(counter) : undefined),
 			badgeCache: (
 				globalThis.caches as (CacheStorage & { default?: Cache }) | undefined
 			)?.default,
