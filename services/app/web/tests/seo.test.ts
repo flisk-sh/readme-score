@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { createApp } from "../src/app";
 import { ASSETS } from "../src/assets.generated";
+import { ICONS as DELIVERED } from "../src/icons.generated";
 import { ICONS } from "../src/seo";
 import { SITE } from "../src/site";
 import { fakeGitHub, ROWCOUNT } from "./helpers";
@@ -192,5 +193,13 @@ describe("the MCP Server Card", () => {
 		const info = (await init.json()).result.serverInfo;
 		expect(JSON.parse(a).title).toBe(info.title);
 		expect(JSON.parse(a).version).toBe(info.version);
+	});
+});
+
+describe("icons", () => {
+	it("serves the icon files that flisk-sh/flisk-emoji delivers, and no others", () => {
+		const { "og.png": _share, ...icons } = ASSETS;
+		expect(icons).toEqual(DELIVERED);
+		expect(Object.keys(DELIVERED).length).toBe(6);
 	});
 });

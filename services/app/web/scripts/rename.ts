@@ -1,7 +1,7 @@
 // Makes the template yours: the product name, its domain and its GitHub repository, everywhere they appear.
 //   bun run rename --name "Acme" --domain acme.example.com --repo you/acme
 // Then edit the tagline, description and FAQ in src/site.ts, replace src/contrast.ts with your tool, change
-// brand/*.svg and run `bun run icons`.
+// brand/og.svg and run `bun run icons`.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
