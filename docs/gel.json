@@ -80,7 +80,8 @@
     "vite-client-types": "report",
     "endowment": "report",
     "shared-files": "block",
-    "workflow-pipe-to-shell": "report"
+    "workflow-pipe-to-shell": "report",
+    "third-party-hosts": "report"
   },
   "status": "production",
   "owner": "@odykyi",
