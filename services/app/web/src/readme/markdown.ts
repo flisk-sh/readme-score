@@ -97,12 +97,12 @@ export function plainText(markdown: string): string {
 		.replace(/`+/g, "")
 		.replace(/(\*\*|__)(.+?)\1/g, "$2")
 		.replace(/(^|\W)[*_](\S(?:.*?\S)?)[*_](?=\W|$)/g, "$1$2")
-		.replace(/&amp;/g, "&")
 		.replace(/&lt;/g, "<")
 		.replace(/&gt;/g, ">")
 		.replace(/&quot;/g, '"')
 		.replace(/&#39;|&apos;/g, "'")
 		.replace(/&nbsp;/g, " ")
+		.replace(/&amp;/g, "&")
 		.trim();
 }
 
