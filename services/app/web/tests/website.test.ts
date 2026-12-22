@@ -222,6 +222,43 @@ describe("fetching a website", () => {
 		]).toEqual([true, false, false]);
 	});
 
+	it("refuses private IPv4 addresses wrapped in IPv6 (hex mapped, NAT64, 6to4, compatible)", () => {
+		for (const a of [
+			"::ffff:7f00:1",
+			"::ffff:a00:1",
+			"::ffff:c0a8:1",
+			"::ffff:a9fe:a9fe",
+			"0:0:0:0:0:ffff:7f00:1",
+			"::127.0.0.1",
+			"::7f00:1",
+			"64:ff9b::7f00:1",
+			"64:ff9b::a9fe:a9fe",
+			"2002:7f00:1::",
+			"2002:a9fe:a9fe::1",
+			"::",
+			"::1",
+			"fe80::1",
+			"fd00::1",
+			"ff02::1",
+			"not-an-address",
+		])
+			expect([a, isPublicAddress(a)]).toEqual([a, false]);
+		for (const a of [
+			"::ffff:808:808",
+			"64:ff9b::808:808",
+			"2002:808:808::1",
+			"2606:4700:4700::1111",
+		])
+			expect([a, isPublicAddress(a)]).toEqual([a, true]);
+		for (const u of [
+			"http://[::ffff:127.0.0.1]/",
+			"http://[::ffff:169.254.169.254]/",
+			"http://[64:ff9b::7f00:1]/",
+			"http://[2002:7f00:1::]/",
+		])
+			expect([u, websiteUrl(u)]).toEqual([u, null]);
+	});
+
 	it("follows a redirect and reads the page", async () => {
 		const s = site({
 			"https://rowcount.dev/": new Response(null, {

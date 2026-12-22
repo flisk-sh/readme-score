@@ -17,6 +17,26 @@ export interface WebsiteOptions {
 	timeoutMs?: number;
 }
 
+/** The eight 16-bit groups of an IPv6 address (also with a dotted IPv4 tail), or null when it is not one. */
+function ipv6Groups(address: string): number[] | null {
+	let x = address.toLowerCase().split("%")[0];
+	const tail = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(x);
+	if (tail) {
+		const [a, b, c, d] = tail.slice(1).map(Number);
+		x = `${x.slice(0, tail.index)}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+	}
+	const [head, rest, ...more] = x.split("::");
+	if (more.length) return null;
+	const part = (t: string) => (t ? t.split(":") : []);
+	const h = part(head);
+	const r = rest === undefined ? [] : part(rest);
+	const fill = 8 - h.length - r.length;
+	if (rest === undefined ? fill !== 0 : fill < 1) return null;
+	const all = [...h, ...Array(rest === undefined ? 0 : fill).fill("0"), ...r];
+	const n = all.map((t) => (/^[0-9a-f]{1,4}$/.test(t) ? parseInt(t, 16) : NaN));
+	return n.length === 8 && n.every((v) => !Number.isNaN(v)) ? n : null;
+}
+
 /** Whether an IPv4 or IPv6 address is on the public internet: not loopback, private, link-local, CGNAT or reserved. */
 export function isPublicAddress(address: string): boolean {
 	const v = isIP(address);
@@ -35,15 +55,23 @@ export function isPublicAddress(address: string): boolean {
 		);
 	}
 	if (v === 6) {
-		const x = address.toLowerCase();
-		const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(x);
-		if (mapped) return isPublicAddress(mapped[1]);
+		const g = ipv6Groups(address);
+		if (!g) return false;
+		const v4 = (hi: number, lo: number) =>
+			isPublicAddress(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+		// IPv4-mapped (::ffff:a.b.c.d, which URL and dns.lookup print as ::ffff:7f00:1) and IPv4-compatible (::/96).
+		if (g.slice(0, 5).every((n) => n === 0) && (g[5] === 0xffff || g[5] === 0))
+			return g.slice(0, 7).every((n) => n === 0) && g[7] <= 1
+				? false
+				: v4(g[6], g[7]);
+		// NAT64 (64:ff9b::/96) and 6to4 (2002::/16) carry an IPv4 address: judge that address.
+		if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((n) => n === 0))
+			return v4(g[6], g[7]);
+		if (g[0] === 0x2002) return v4(g[1], g[2]);
 		return !(
-			x === "::" ||
-			x === "::1" ||
-			/^f[cd]/.test(x) ||
-			/^fe[89ab]/.test(x) ||
-			/^ff/.test(x)
+			(g[0] & 0xfe00) === 0xfc00 || // fc00::/7 unique local
+			(g[0] & 0xffc0) === 0xfe80 || // fe80::/10 link-local
+			(g[0] & 0xff00) === 0xff00 // ff00::/8 multicast
 		);
 	}
 	return false;
