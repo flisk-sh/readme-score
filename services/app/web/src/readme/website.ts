@@ -29,13 +29,13 @@ export interface Website {
 
 const decode = (s: string) =>
 	s
-		.replace(/&amp;/g, "&")
 		.replace(/&lt;/g, "<")
 		.replace(/&gt;/g, ">")
 		.replace(/&quot;/g, '"')
 		.replace(/&#0?39;|&apos;/g, "'")
 		.replace(/&nbsp;/g, " ")
 		.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+		.replace(/&amp;/g, "&")
 		.replace(/\s+/g, " ")
 		.trim();
 
