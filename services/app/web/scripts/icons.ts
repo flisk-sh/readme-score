@@ -1,3 +1,5 @@
+// brand/icon.svg (tab), tile.svg (192 and 512 app icons) and icon-full.svg (phone and maskable) are copied from
+// flisk-sh/flisk-emoji; og.svg is this product's own.
 // Renders brand/*.svg into the icons and the social card, and writes them into src/assets.generated.ts. Run it after
 // changing a source SVG:
 //   bun run icons
@@ -55,8 +57,8 @@ if (import.meta.main) {
 		),
 		"icon.svg": readFileSync(brand("icon.svg")),
 		"apple-touch-icon.png": render("icon-full.svg", 180),
-		"icon-192.png": render("icon.svg", 192),
-		"icon-512.png": render("icon.svg", 512),
+		"icon-192.png": render("tile.svg", 192),
+		"icon-512.png": render("tile.svg", 512),
 		"icon-maskable-512.png": render("icon-full.svg", 512),
 		"og.png": render("og.svg", 1200),
 	};

@@ -42,14 +42,6 @@ const FILES: Record<string, [string, string][]> = {
 		[`aria-label="${FROM.name}`, `aria-label="${name}`],
 		[FROM.domain, domain],
 	],
-	"services/app/web/brand/icon.svg": [
-		[`>${FROM.name}<`, `>${name}<`],
-		[`aria-label="${FROM.name}`, `aria-label="${name}`],
-	],
-	"services/app/web/brand/icon-full.svg": [
-		[`>${FROM.name}<`, `>${name}<`],
-		[`aria-label="${FROM.name}`, `aria-label="${name}`],
-	],
 	"render.yaml": [
 		["    # domains:\n    #   - ", "    domains:\n      - "],
 		[FROM.domain, domain],
