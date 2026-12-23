@@ -55,14 +55,14 @@ import { MAX_REDIRECTS } from "./website";
 const STYLE = `
 :root{--bg:${SITE.themeColor.light};--fg:#131a2a;--muted:#5a6377;--line:#d6dbe6;--card:#fff;--sunk:#e7ebf3;--pass:#17734a;--warn:#8f5600;--fail:#c4281c;--skip:#6d7588;--accent:#2d4cc8;--on-accent:#fff;--s-text:#cbd2df;--s-code:#a9b6d8;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 @media (prefers-color-scheme:dark){:root{--bg:${SITE.themeColor.dark};--fg:#e8ebf2;--muted:#9aa4b8;--line:#2a3243;--card:#171d29;--sunk:#202838;--pass:#55c98f;--warn:#e2ab55;--fail:#ff8073;--skip:#8b95a9;--accent:#9db0ff;--on-accent:#10162a;--s-text:#364056;--s-code:#4d5e8c}}
-*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.6 "Flisk Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .skip-link{position:absolute;left:-9999px;top:0;z-index:100;padding:10px 14px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:4px;font-weight:700}.skip-link:focus{left:12px;top:12px;outline:2px solid var(--accent);outline-offset:2px}
 a{color:var(--accent);text-underline-offset:3px}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 header.top{border-bottom:1px solid var(--line)}header.top .wrap{display:flex;gap:22px;align-items:center;min-height:52px;font-size:15px}
 header.top a{color:var(--muted);text-decoration:none}header.top a:hover{color:var(--fg)}header.top a:first-child{margin-right:auto;color:var(--fg);font-weight:650}
-h1{font-size:clamp(34px,5.2vw,56px);line-height:1.05;letter-spacing:-.035em;font-weight:760;margin:0 0 18px;text-wrap:balance}
-h2{font-size:clamp(23px,3vw,28px);line-height:1.2;letter-spacing:-.02em;margin:64px 0 16px;font-weight:720}h3{font-size:17px;margin:28px 0 8px}
+h1{font-size:clamp(34px,5.2vw,56px);line-height:1.05;letter-spacing:-.016em;font-weight:450;margin:0 0 18px;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,28px);line-height:1.2;letter-spacing:-.016em;margin:64px 0 16px;font-weight:450}h3{font-size:17px;margin:28px 0 8px;font-weight:450;letter-spacing:-.016em}
 .lede{color:var(--muted);font-size:18px;max-width:56ch;margin:0 0 26px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:start;padding-top:56px}
 form.repo{display:flex;gap:8px;max-width:620px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
@@ -77,7 +77,7 @@ details.paste form{display:grid;gap:10px;margin-top:12px}textarea{width:100%;min
 .error{max-width:620px;margin:0 0 18px;padding:10px 14px;border-radius:8px;background:color-mix(in srgb,var(--fail) 14%,transparent);color:var(--fg)}
 .g-A,.g-B{--g:var(--pass)}.g-C{--g:var(--warn)}.g-D,.g-F{--g:var(--fail)}
 .repo-name{margin:0;font-size:20px;font-weight:650;overflow-wrap:anywhere}.at{margin:2px 0 26px;color:var(--muted);font-size:14px}.at code{font:13px var(--mono)}
-h1.score{font-size:clamp(88px,13vw,136px);line-height:.86;font-weight:780;letter-spacing:-.06em;margin:0;color:var(--g);font-variant-numeric:tabular-nums}.score small{font-size:.26em;letter-spacing:-.01em;font-weight:600;color:var(--muted);margin-left:.2em}
+h1.score{font-size:clamp(88px,13vw,136px);line-height:.86;font-weight:450;letter-spacing:-.016em;margin:0;color:var(--g);font-variant-numeric:tabular-nums}.score small{font-size:.26em;letter-spacing:-.01em;font-weight:600;color:var(--muted);margin-left:.2em}
 .grade{font-weight:700;color:var(--g)}
 .next{margin:0 0 22px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.next .k{margin:0 0 4px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.next h2{margin:0 0 6px;font-size:19px}.next .fix{margin:0 0 8px}.next pre{margin:8px 0}.next .then{margin:10px 0 0;font-size:15px}.keep img{display:block;margin:8px 0}.keep pre{margin:0}
 .verdict{font-size:20px;line-height:1.45;margin:20px 0 22px;max-width:34ch;text-wrap:pretty}
@@ -87,7 +87,7 @@ h1.score{font-size:clamp(88px,13vw,136px);line-height:.86;font-weight:780;letter
 .types{font-size:14px;color:var(--muted);margin:22px 0 0}.types a,.types b{margin:0 5px}.types b{color:var(--fg)}
 figure.page{margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(19,26,42,.5)}
 figure.page figcaption{display:flex;gap:12px;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font:12.5px var(--mono);color:var(--muted)}figure.page figcaption span:first-child{overflow-wrap:anywhere}
-.sheet{display:block;width:100%;height:auto}.sheet text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}.s-h1{font-size:14px;font-weight:750}.s-h2{font-size:11.5px;font-weight:650}
+.sheet{display:block;width:100%;height:auto}.sheet text{font-family:"Flisk Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--fg)}.s-h1{font-size:14px;font-weight:750}.s-h2{font-size:11.5px;font-weight:650}
 .s-text{fill:var(--s-text)}.s-code{fill:var(--s-code)}.s-picture{fill:var(--sunk);stroke:var(--s-text)}
 .s-hit{fill:var(--fail);opacity:.16}.s-lead{stroke:var(--fail);fill:none}.s-mark{fill:var(--fail)}.sheet .s-n{fill:var(--card);font-size:12px;font-weight:750;text-anchor:middle}.sheet .s-line{fill:var(--fail);font:9.5px var(--mono);text-anchor:end}
 .sheet a:hover .s-lead,.sheet a:focus .s-lead{stroke-width:2.5}
@@ -117,11 +117,12 @@ function layout(base: string, meta: PageMeta, body: string): string {
 	const root = rootOf(base);
 	return `<!doctype html><html lang="${SITE.lang}"><head>
 ${head(base, meta)}
+<link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">
 <style>${STYLE}</style><script defer data-domain="readme.flisk.si" src="https://flisk.sh/a.js"></script><script src="https://flisk.si/assets/bar.js" data-product="README Score" data-icon="readme-checker" data-accent="#9db0ff" data-text="Score any README out of 100 and see the fix for each miss." defer></script></head><body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="top"><nav class="wrap" aria-label="Site"><a href="${root}/">Score a README</a><a href="${root}/checks">Checks</a><a href="${root}/about">About</a></nav></header>
 <main id="main">${body}</main>
-<footer><div class="wrap">${esc(SITE.name)}: no AI, no JavaScript, no cookies, your README is never stored. <a href="${SITE.repo}">Open source</a>, made by <a href="${SITE.author.url}">${esc(SITE.author.name)}</a>.<p class="dh"><a href="https://devhunt.org/tool/readme-score" target="_blank" rel="noopener" title="README Score on DevHunt"><img src="https://devhunt.org/badge/readme-score.svg" alt="README Score - Featured on DevHunt" width="220" height="54" loading="lazy"></a></p></div></footer>
+<footer><div class="wrap">${esc(SITE.name)}: no AI, no JavaScript, no cookies, your README is never stored. The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com), which receives your IP address. <a href="${SITE.repo}">Open source</a>, made by <a href="${SITE.author.url}">${esc(SITE.author.name)}</a>.<p class="dh"><a href="https://devhunt.org/tool/readme-score" target="_blank" rel="noopener" title="README Score on DevHunt"><img src="https://devhunt.org/badge/readme-score.svg" alt="README Score - Featured on DevHunt" width="220" height="54" loading="lazy"></a></p></div></footer>
 </body></html>`;
 }
 
@@ -706,7 +707,7 @@ export function errorPage(base: string, message: string, value = ""): string {
 
 export function notFoundPage(base: string): string {
 	const root = rootOf(base);
-	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — ${esc(SITE.name)}</title><style>body{margin:0;padding:48px 20px;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:${SITE.themeColor.light};color:#141413}@media(prefers-color-scheme:dark){body{background:${SITE.themeColor.dark};color:#eceae4}a{color:#8ea2ff}}main{max-width:560px;margin:0 auto}h1{font-size:28px;margin:0 0 12px}a{color:#2d4cc8}</style></head><body><main><h1>Page not found</h1><p>This address is not a page on ${esc(SITE.name)}.</p><p><a href="${root}/">Back to ${esc(SITE.name)}</a></p></main></body></html>`;
+	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found — ${esc(SITE.name)}</title><link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1"><style>body{margin:0;padding:48px 20px;font:400 16px/1.6 "Flisk Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:${SITE.themeColor.light};color:#141413}@media(prefers-color-scheme:dark){body{background:${SITE.themeColor.dark};color:#eceae4}a{color:#8ea2ff}}main{max-width:560px;margin:0 auto}h1{font-size:28px;margin:0 0 12px;font-weight:450;letter-spacing:-.016em}a{color:#2d4cc8}</style></head><body><main><h1>Page not found</h1><p>This address is not a page on ${esc(SITE.name)}.</p><p><a href="${root}/">Back to ${esc(SITE.name)}</a></p></main></body></html>`;
 }
 
 const GRADE_COLORS: Record<string, string> = {
