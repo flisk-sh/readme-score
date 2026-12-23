@@ -81,7 +81,8 @@
     "endowment": "report",
     "shared-files": "block",
     "workflow-pipe-to-shell": "report",
-    "third-party-hosts": "report"
+    "third-party-hosts": "report",
+    "shared-legal-pages": "report"
   },
   "status": "production",
   "owner": "@odykyi",
