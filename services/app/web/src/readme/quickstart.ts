@@ -3,6 +3,7 @@
 // first shell block that runs `flisk up`; here it is the first shell block that installs the project.
 import { installsProject } from "./first-screen";
 import { type CodeBlock, codeBlocks } from "./markdown";
+import { byCodeUnit } from "./paths";
 
 /** A quickstart with more commands than this loses its points. `a && b` is two commands. */
 export const MAX_QUICKSTART_COMMANDS = 6;
@@ -121,7 +122,5 @@ export function translationPaths(
 		.filter(
 			(p) => p !== readme && TRANSLATION.test(p) && folders.has(folderOf(p)),
 		)
-		.sort((a, b) =>
-			String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0,
-		);
+		.sort(byCodeUnit);
 }

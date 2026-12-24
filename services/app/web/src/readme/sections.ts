@@ -3,6 +3,7 @@
 // whole words; "Contributing and license" is split at "and", "&" and "/" and counts for both. The lists are fixed, so
 // the same headings always give the same answer.
 import { type Heading, headings } from "./markdown";
+import { byCodeUnit } from "./paths";
 import type { TextFile } from "./tagline";
 
 export const SECTION_IDS = [
@@ -444,12 +445,8 @@ function packageJsonType(file: TextFile): TypeGuess | null {
 	const deps = Object.keys({
 		...pkg.dependencies,
 		...pkg.devDependencies,
-	}).sort((a, b) =>
-		String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0,
-	);
-	const runtime = Object.keys(pkg.dependencies ?? {}).sort((a, b) =>
-		a < b ? -1 : a > b ? 1 : 0,
-	);
+	}).sort(byCodeUnit);
+	const runtime = Object.keys(pkg.dependencies ?? {}).sort(byCodeUnit);
 	const front = deps.find((d) => FRONTEND.test(d));
 	const full = deps.find((d) => FULLSTACK.test(d));
 	const back = runtime.find((d) => BACKEND.test(d));

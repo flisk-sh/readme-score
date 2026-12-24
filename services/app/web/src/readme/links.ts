@@ -4,6 +4,7 @@
 // from the repository's file tree, and anchors are checked too.
 import path from "node:path";
 import { headings, htmlAnchors, type Link, linkPath, links } from "./markdown";
+import { byCodeUnit } from "./paths";
 
 /** Points lost per broken link, down to zero. */
 export const POINTS_LOST_PER_BROKEN_LINK = 1;
@@ -27,9 +28,7 @@ export function exists(paths: Set<string>, rel: string): boolean {
 
 function nearestPath(paths: Set<string>, rel: string): string | undefined {
 	const lower = rel.toLowerCase();
-	const sorted = [...paths].sort((a, b) =>
-		String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0,
-	);
+	const sorted = [...paths].sort(byCodeUnit);
 	const sameCase = sorted.find((p) => p.toLowerCase() === lower);
 	if (sameCase) return sameCase;
 	const base = path.posix.basename(rel).toLowerCase();
