@@ -12,6 +12,10 @@ import {
 	README_NAME,
 	ROOT_MANIFESTS,
 } from "../../../services/app/web/src/github";
+import {
+	llmsTxtPaths,
+	nestedManifestPaths,
+} from "../../../services/app/web/src/readme/paths";
 import { translationPaths } from "../../../services/app/web/src/readme/quickstart";
 import type { ReadmeInput } from "../../../services/app/web/src/readme/score";
 import type { TextFile } from "../../../services/app/web/src/readme/tagline";
@@ -88,20 +92,8 @@ export function loadLocal(dir: string): ReadmeInput {
 	if (!readmePath || !readme)
 		throw new NoReadme(`No README in .github/, the root or docs/ of ${dir}.`);
 
-	const nested = files
-		.filter(
-			(p) =>
-				/^[^/]+\/package\.json$/.test(p) &&
-				!/^(?:node_modules|examples?|test|tests|fixtures)\//.test(p),
-		)
-		.sort()
-		.slice(0, MAX_NESTED_MANIFESTS);
-	const llmsPaths = files
-		.filter(
-			(p) => /(?:^|\/)llms(?:-full)?\.txt$/.test(p) && p.split("/").length <= 4,
-		)
-		.sort()
-		.slice(0, MAX_LLMS_FILES);
+	const nested = nestedManifestPaths(files, MAX_NESTED_MANIFESTS);
+	const llmsPaths = llmsTxtPaths(files, MAX_LLMS_FILES);
 	const translations = translationPaths(files, readmePath).slice(
 		0,
 		MAX_TRANSLATIONS,

@@ -4,6 +4,7 @@
 // limit does not count. Only those two hosts are fetched, and owner, repository and ref are checked against GitHub's
 // own name rules first, so an address cannot send the server anywhere else.
 
+import { llmsTxtPaths, nestedManifestPaths } from "./readme/paths";
 import { translationPaths } from "./readme/quickstart";
 import type { ReadmeInput } from "./readme/score";
 import type { TextFile } from "./readme/tagline";
@@ -387,20 +388,8 @@ async function loadFromApi(
 			422,
 		);
 
-	const nested = files
-		.filter(
-			(p) =>
-				/^[^/]+\/package\.json$/.test(p) &&
-				!/^(?:node_modules|examples?|test|tests|fixtures)\//.test(p),
-		)
-		.sort()
-		.slice(0, MAX_NESTED_MANIFESTS);
-	const llmsPaths = files
-		.filter(
-			(p) => /(?:^|\/)llms(?:-full)?\.txt$/.test(p) && p.split("/").length <= 4,
-		)
-		.sort()
-		.slice(0, MAX_LLMS_FILES);
+	const nested = nestedManifestPaths(files, MAX_NESTED_MANIFESTS);
+	const llmsPaths = llmsTxtPaths(files, MAX_LLMS_FILES);
 	const translations = translationPaths(files, readmePath).slice(
 		0,
 		MAX_TRANSLATIONS,
