@@ -444,8 +444,12 @@ function packageJsonType(file: TextFile): TypeGuess | null {
 	const deps = Object.keys({
 		...pkg.dependencies,
 		...pkg.devDependencies,
-	}).sort();
-	const runtime = Object.keys(pkg.dependencies ?? {}).sort();
+	}).sort((a, b) =>
+		String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0,
+	);
+	const runtime = Object.keys(pkg.dependencies ?? {}).sort((a, b) =>
+		a < b ? -1 : a > b ? 1 : 0,
+	);
 	const front = deps.find((d) => FRONTEND.test(d));
 	const full = deps.find((d) => FULLSTACK.test(d));
 	const back = runtime.find((d) => BACKEND.test(d));

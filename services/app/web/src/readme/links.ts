@@ -27,7 +27,9 @@ export function exists(paths: Set<string>, rel: string): boolean {
 
 function nearestPath(paths: Set<string>, rel: string): string | undefined {
 	const lower = rel.toLowerCase();
-	const sorted = [...paths].sort();
+	const sorted = [...paths].sort((a, b) =>
+		String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0,
+	);
 	const sameCase = sorted.find((p) => p.toLowerCase() === lower);
 	if (sameCase) return sameCase;
 	const base = path.posix.basename(rel).toLowerCase();

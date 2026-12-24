@@ -94,13 +94,17 @@ export function loadLocal(dir: string): ReadmeInput {
 				/^[^/]+\/package\.json$/.test(p) &&
 				!/^(?:node_modules|examples?|test|tests|fixtures)\//.test(p),
 		)
-		.sort()
+		.sort((a, b) =>
+			String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0,
+		)
 		.slice(0, MAX_NESTED_MANIFESTS);
 	const llmsPaths = files
 		.filter(
 			(p) => /(?:^|\/)llms(?:-full)?\.txt$/.test(p) && p.split("/").length <= 4,
 		)
-		.sort()
+		.sort((a, b) =>
+			String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0,
+		)
 		.slice(0, MAX_LLMS_FILES);
 	const translations = translationPaths(files, readmePath).slice(
 		0,

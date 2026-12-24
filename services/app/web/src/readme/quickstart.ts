@@ -121,5 +121,7 @@ export function translationPaths(
 		.filter(
 			(p) => p !== readme && TRANSLATION.test(p) && folders.has(folderOf(p)),
 		)
-		.sort();
+		.sort((a, b) =>
+			String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0,
+		);
 }
