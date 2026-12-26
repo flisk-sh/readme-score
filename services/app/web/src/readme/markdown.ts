@@ -5,6 +5,34 @@ import path from "node:path";
 
 export const lines = (markdown: string) => String(markdown).split("\n");
 
+/** No word a person reads is this long: it is an embedded image, a key or filler. */
+const MAX_WORD = 1000;
+const MAX_BLANK_LINES = 200;
+
+/**
+ * The text without what makes a check slow and tells it nothing: the middle of a word over 1,000 characters (its ends
+ * stay, so an image with its data inside is still an image) and blank lines after the 200th in a row. The checks'
+ * patterns look ahead from every character, so one 60 KB word used up a request's time.
+ */
+export function bounded(markdown: string): string {
+	const out: string[] = [];
+	let blank = 0;
+	for (const line of lines(markdown)) {
+		blank = line.trim() ? 0 : blank + 1;
+		if (blank > MAX_BLANK_LINES) continue;
+		out.push(
+			line.length > MAX_WORD
+				? line.replace(/\S+/g, (w) =>
+						w.length > MAX_WORD
+							? w.slice(0, MAX_WORD / 2) + w.slice(-MAX_WORD / 2)
+							: w,
+					)
+				: line,
+		);
+	}
+	return out.join("\n");
+}
+
 export interface CodeBlock {
 	lang: string;
 	/** The line the body starts on (the line after the opening fence). */
@@ -211,16 +239,21 @@ export interface Link {
 /** Every link target in a document, in document order. */
 export function links(markdown: string): Link[] {
 	const text = withoutCode(markdown);
-	const out: (Link & { at: number })[] = [];
+	const found: { at: number; target: string }[] = [];
 	for (const re of LINK_FORMS)
 		for (const m of text.matchAll(re)) {
 			const target = (m[1] ?? m[2] ?? "").replace(/^<|>$/g, "");
-			const at = m.index ?? 0;
-			out.push({ at, line: text.slice(0, at).split("\n").length, target });
+			found.push({ at: m.index ?? 0, target });
 		}
-	return out
+	// One walk down the text: counting lines from the top for every link takes seconds on a list of 1,500 links.
+	let line = 1;
+	let end = text.indexOf("\n");
+	return found
 		.sort((a, b) => a.at - b.at)
-		.map(({ line, target }) => ({ line, target }));
+		.map(({ at, target }) => {
+			for (; end !== -1 && end < at; end = text.indexOf("\n", end + 1)) line++;
+			return { line, target };
+		});
 }
 
 /** Ids a link can jump to besides headings: <a id>, <a name> and any id="" on an HTML tag outside code. */
