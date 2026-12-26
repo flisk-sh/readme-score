@@ -147,6 +147,8 @@ All optional.
 - From an AI assistant: `claude mcp add --transport http readme-score https://readme.flisk.si/mcp`, then ask it to score
   a repository.
 
+<a href="https://mcps.flisk.si/#readme-score"><img width="380" height="200" src="https://mcps.flisk.si/card/readme-score.svg" alt="Improve My README MCP server"></a>
+
 ## Troubleshooting
 
 | You see | Fix |
