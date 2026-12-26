@@ -4,6 +4,7 @@
 // brand/og.svg and run `bun run icons`.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 const { values } = parseArgs({
@@ -29,7 +30,7 @@ const FROM = {
 	slug: "flisk-template-launch",
 };
 
-const root = new URL("../../../../", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../../../../", import.meta.url));
 /** Each file with the replacements it gets, in order: the full repository before its last part alone. */
 const FILES: Record<string, [string, string][]> = {
 	"services/app/web/src/site.ts": [
