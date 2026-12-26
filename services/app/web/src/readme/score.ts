@@ -31,7 +31,7 @@ import {
 	brokenFileLinks,
 	POINTS_LOST_PER_BROKEN_LINK,
 } from "./links";
-import { codeBlocks, firstH1, round1 } from "./markdown";
+import { bounded, codeBlocks, firstH1, round1 } from "./markdown";
 import {
 	drift,
 	MAX_QUICKSTART_COMMANDS,
@@ -1013,7 +1013,8 @@ const clean = (c: Check): Check =>
 		Object.entries(c).filter(([, v]) => v !== undefined),
 	) as unknown as Check;
 
-export function score(input: ReadmeInput): Report {
+export function score(given: ReadmeInput): Report {
+	const input = { ...given, readme: bounded(given.readme) };
 	const names = projectNames(input);
 	const fromFiles =
 		input.manifests || input.paths
