@@ -1,5 +1,7 @@
 // Search, link previews and AI answers: the <head> of every page, JSON-LD, robots.txt, sitemap.xml, llms.txt,
 // site.webmanifest and security.txt. All of it comes from SITE (site.ts) and the address the site is served at.
+import { copyFor } from "./copy";
+import { LANG_CODES, LANGS, type Lang, pathIn } from "./lang";
 import { SITE } from "./site";
 
 export const esc = (s: string) =>
@@ -23,8 +25,12 @@ export const ICONS = {
 } as const;
 
 export interface PageMeta {
-	/** The page's path under the site, without the leading slash: "" for home, "about", "1d1c1a/fbfaf7". */
+	/** The page's English path under the site, without the leading slash: "" for home, "about", "1d1c1a/fbfaf7". */
 	path: string;
+	/** The page's language; English when absent. */
+	lang?: Lang;
+	/** True when the page exists in every language of lang.ts, which adds the hreflang links. */
+	translated?: boolean;
 	/** Under 60 characters. The site name is added after it, except on the home page. */
 	title: string;
 	/** 140 to 160 characters. */
@@ -36,9 +42,16 @@ export interface PageMeta {
 	crumbs?: { name: string; path: string }[];
 }
 
+/** A page's address in every language and for everyone else (x-default: English), for hreflang. */
+export const alternates = (base: string, path: string): [string, string][] => [
+	...LANG_CODES.map((l): [string, string] => [l, `${base}/${pathIn(l, path)}`]),
+	["x-default", `${base}/${path}`],
+];
+
 /** `base` is the site address without the trailing slash: https://example.com, or …/api/web behind Flisk's proxy. */
 export function head(base: string, page: PageMeta): string {
-	const url = `${base}/${page.path}`;
+	const lang = page.lang ?? "en";
+	const url = `${base}/${pathIn(lang, page.path)}`;
 	const title = page.path ? `${page.title} · ${SITE.name}` : page.title;
 	const root = new URL(`${base}/`).pathname.replace(/\/$/, "");
 	const tags = [
@@ -47,6 +60,12 @@ export function head(base: string, page: PageMeta): string {
 		`<title>${esc(title)}</title>`,
 		`<meta name="description" content="${esc(page.description)}">`,
 		`<link rel="canonical" href="${esc(url)}">`,
+		...(page.translated
+			? alternates(base, page.path).map(
+					([code, href]) =>
+						`<link rel="alternate" hreflang="${code}" href="${esc(href)}">`,
+				)
+			: []),
 		page.noindex
 			? '<meta name="robots" content="noindex">'
 			: '<meta name="robots" content="index,follow,max-image-preview:large">',
@@ -60,7 +79,7 @@ export function head(base: string, page: PageMeta): string {
 		`<link rel="alternate" type="text/plain" href="${root}/llms.txt" title="llms.txt">`,
 		`<meta property="og:type" content="website">`,
 		`<meta property="og:site_name" content="${esc(SITE.name)}">`,
-		`<meta property="og:locale" content="${SITE.locale}">`,
+		`<meta property="og:locale" content="${LANGS[lang].locale}">`,
 		`<meta property="og:url" content="${esc(url)}">`,
 		`<meta property="og:title" content="${esc(title)}">`,
 		`<meta property="og:description" content="${esc(page.description)}">`,
@@ -78,14 +97,16 @@ export function head(base: string, page: PageMeta): string {
 /** One schema.org @graph: the WebSite, who makes it, the app itself, and the page's own nodes. */
 export function jsonLd(base: string, page: PageMeta): string {
 	const home = `${base}/`;
+	const lang = page.lang ?? "en";
+	const { description } = copyFor(lang);
 	const graph: object[] = [
 		{
 			"@type": "WebSite",
 			"@id": `${home}#website`,
 			url: home,
 			name: SITE.name,
-			description: SITE.description,
-			inLanguage: SITE.lang,
+			description,
+			inLanguage: lang,
 			publisher: { "@id": `${home}#publisher` },
 		},
 		{
@@ -101,7 +122,7 @@ export function jsonLd(base: string, page: PageMeta): string {
 			"@id": `${home}#app`,
 			name: SITE.name,
 			url: home,
-			description: SITE.description,
+			description,
 			applicationCategory: "DeveloperApplication",
 			operatingSystem: "Any",
 			isAccessibleForFree: true,
@@ -118,7 +139,7 @@ export function jsonLd(base: string, page: PageMeta): string {
 					"@type": "ListItem",
 					position: i + 1,
 					name: c.name,
-					item: `${base}/${c.path}`,
+					item: `${base}/${pathIn(lang, c.path)}`,
 				}),
 			),
 		});
@@ -129,9 +150,9 @@ export function jsonLd(base: string, page: PageMeta): string {
 	}).replace(/</g, "\\u003c");
 }
 
-export const faqJsonLd = () => ({
+export const faqJsonLd = (faq: readonly { q: string; a: string }[]) => ({
 	"@type": "FAQPage",
-	mainEntity: SITE.faq.map((f) => ({
+	mainEntity: faq.map((f) => ({
 		"@type": "Question",
 		name: f.q,
 		acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -158,14 +179,28 @@ export function robotsTxt(base: string): string {
 	return `${ANSWER_CRAWLERS.map((ua) => `User-agent: ${ua}`).join("\n")}\n${rules}\nUser-agent: *\n${rules}\nSitemap: ${base}/sitemap.xml\n`;
 }
 
-export function sitemapXml(base: string, paths: string[], lastmod: string) {
-	const urls = paths
-		.map(
-			(p) =>
-				`<url><loc>${esc(`${base}/${p}`)}</loc><lastmod>${lastmod}</lastmod></url>`,
-		)
-		.join("");
-	return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`;
+/** `translated` are English paths of pages every language has: each language gets its own entry naming the others. */
+export function sitemapXml(
+	base: string,
+	translated: string[],
+	paths: string[],
+	lastmod: string,
+) {
+	const entry = (loc: string, links = "") =>
+		`<url><loc>${esc(loc)}</loc><lastmod>${lastmod}</lastmod>${links}</url>`;
+	const urls = [
+		...translated.flatMap((p) => {
+			const links = alternates(base, p)
+				.map(
+					([code, href]) =>
+						`<xhtml:link rel="alternate" hreflang="${code}" href="${esc(href)}"/>`,
+				)
+				.join("");
+			return LANG_CODES.map((l) => entry(`${base}/${pathIn(l, p)}`, links));
+		}),
+		...paths.map((p) => entry(`${base}/${p}`)),
+	].join("");
+	return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>\n`;
 }
 
 /** llms.txt (llmstxt.org): what the site is and where its useful pages are, for AI assistants. */

@@ -108,7 +108,7 @@ describe("files for crawlers", () => {
 		);
 		expect(xml).toContain("<loc>https://tool.test/checks</loc>");
 		expect(xml).toContain("<loc>https://tool.test/flisk-sh/flisk-cli</loc>");
-		expect(xml.match(/<url>/g)).toHaveLength(3 + SITE.examples.length);
+		expect(xml.match(/<url>/g)).toHaveLength(6 + SITE.examples.length);
 	});
 
 	it("llms.txt, the manifest and security.txt", async () => {

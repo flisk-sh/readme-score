@@ -17,7 +17,6 @@ export const SITE = {
 	url: "https://readme.flisk.si/",
 	repo: "https://github.com/flisk-sh/readme-score",
 	lang: "en",
-	locale: "en_US",
 	/** The organization or person behind it, for JSON-LD and the footer. */
 	author: { name: "Flisk", url: "https://flisk.sh" },
 	/** An X handle with the @, or empty. */

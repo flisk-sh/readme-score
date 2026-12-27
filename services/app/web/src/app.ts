@@ -3,6 +3,7 @@
 // API, the badge and MCP.
 import { type Context, Hono } from "hono";
 import { ASSETS } from "./assets.generated";
+import { copyFor } from "./copy";
 import {
 	GitHubError,
 	type GitHubOptions,
@@ -17,6 +18,7 @@ import {
 	securityHeaders,
 	TtlCache,
 } from "./guard";
+import { LANG_CODES, pathIn } from "./lang";
 import { type Loaded, RepoLoader } from "./loader";
 import {
 	handleMcp,
@@ -204,36 +206,37 @@ export function createApp(options: AppOptions = {}) {
 	app.get("/ready", (c) => c.json({ ready: true }));
 
 	// Pages
-	app.get("/", (c) => {
-		c.header("cache-control", "public, max-age=300");
-		return c.html(homePage(baseOf(c)));
-	});
-	app.get("/about", (c) => {
-		c.header("cache-control", "public, max-age=300");
-		return c.html(aboutPage(baseOf(c)));
-	});
-	app.get("/checks", (c) => {
-		c.header("cache-control", "public, max-age=300");
-		return c.html(checksPage(baseOf(c)));
-	});
-	app.get("/check", (c) => {
-		const value = c.req.query("repo") ?? "";
-		const spec = parseRepo(value);
-		if (!spec)
-			return c.html(
-				homePage(baseOf(c), {
-					error:
-						"That is not a GitHub repository. Enter owner/name or a github.com address, or paste the README.",
-					value,
-				}),
-				400,
+	for (const lang of LANG_CODES) {
+		const at = (path: string) => `/${pathIn(lang, path)}`;
+		app.get(at(""), (c) => {
+			c.header("cache-control", "public, max-age=300");
+			return c.html(homePage(baseOf(c), {}, lang));
+		});
+		app.get(at("about"), (c) => {
+			c.header("cache-control", "public, max-age=300");
+			return c.html(aboutPage(baseOf(c), lang));
+		});
+		app.get(at("checks"), (c) => {
+			c.header("cache-control", "public, max-age=300");
+			return c.html(checksPage(baseOf(c), lang));
+		});
+		// The form. The result it leads to is the same English page from every language.
+		app.get(at("check"), (c) => {
+			const value = c.req.query("repo") ?? "";
+			const spec = parseRepo(value);
+			if (!spec)
+				return c.html(
+					homePage(baseOf(c), { error: copyFor(lang).badRepo, value }, lang),
+					400,
+				);
+			const type = typeParam(c.req.query("type"));
+			return c.redirect(
+				`${rootOf(c)}/${specPath(spec)}${type ? `?type=${type}` : ""}`,
+				303,
 			);
-		const type = typeParam(c.req.query("type"));
-		return c.redirect(
-			`${rootOf(c)}/${specPath(spec)}${type ? `?type=${type}` : ""}`,
-			303,
-		);
-	});
+		});
+	}
+	app.get("/fr", (c) => c.redirect(`${rootOf(c)}/fr/`, 301));
 	app.post("/paste", async (c) => {
 		if (Number(c.req.header("content-length") ?? 0) > MAX_PASTE_BYTES * 2)
 			return c.html(
@@ -278,10 +281,12 @@ export function createApp(options: AppOptions = {}) {
 		return c.text(robotsTxt(baseOf(c)));
 	});
 	app.get("/sitemap.xml", (c) => {
-		const paths = ["", "about", "checks", ...SITE.examples];
-		return c.body(sitemapXml(baseOf(c), paths, lastmod), 200, {
-			"content-type": "application/xml; charset=utf-8",
-		});
+		const translated = ["", "about", "checks"];
+		return c.body(
+			sitemapXml(baseOf(c), translated, [...SITE.examples], lastmod),
+			200,
+			{ "content-type": "application/xml; charset=utf-8" },
+		);
 	});
 	app.get("/llms.txt", (c) =>
 		c.text(
