@@ -72,16 +72,21 @@ export const specPath = (s: RepoSpec) =>
 export class GitHubError extends Error {
 	constructor(
 		message: string,
-		/** The status the page answers with: 404 not found, 422 no README, 503 rate limit or GitHub down. */
-		readonly status: 404 | 422 | 503,
+		/** The status the page answers with: 404 not found, 422 no README, 503 rate limit or GitHub down, 429 the day is used up. */
+		readonly status: 404 | 422 | 429 | 503,
 		/** True when GitHub's API limit for this server is used up, so the raw files are read instead. */
 		readonly rateLimited = false,
 		/** What the log records for this failure. Fixed words only: never a repository name or a message. */
 		readonly code: string = rateLimited
 			? "rate_limit"
-			: { 404: "not_found", 422: "no_readme", 503: "github_unavailable" }[
-					status
-				],
+			: {
+					404: "not_found",
+					422: "no_readme",
+					429: "day_used_up",
+					503: "github_unavailable",
+				}[status],
+		/** Seconds to wait, when that is known. */
+		readonly retryAfter?: number,
 	) {
 		super(message);
 	}
