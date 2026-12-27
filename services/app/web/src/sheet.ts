@@ -1,6 +1,7 @@
 // The README drawn as one page with the reviewer's marks in the margin: its own headings as text, its prose, code and
 // pictures as shapes, and a numbered mark at every line a fix names. An inline SVG, so it needs no JavaScript and no
 // image request; the colors come from the page's custom properties. Everything read from the README is escaped.
+import { type Copy, EN } from "./copy";
 import { BADGE } from "./readme/first-screen";
 import { fencedLines, headings, lines } from "./readme/markdown";
 import { esc } from "./seo";
@@ -52,7 +53,11 @@ export function spread(wanted: number[], gap: number, bottom: number) {
 	return out;
 }
 
-export function sheet(readme: string, marks: Mark[]): string {
+export function sheet(
+	readme: string,
+	marks: Mark[],
+	t: Pick<Copy, "sheetLabel" | "markLabel"> = EN,
+): string {
 	const all = lines(readme);
 	const fenced = fencedLines(readme);
 	const titles = new Map(
@@ -133,7 +138,7 @@ export function sheet(readme: string, marks: Mark[]): string {
 	const drawn = placed.map((m, i) => {
 		const from = at[m.line - 1];
 		const to = spots[i];
-		return `<a href="#fix-${m.n}" aria-label="Fix ${m.n}, line ${m.line}: ${esc(m.title)}"><path class="s-lead" d="M${RIGHT + 6} ${from.toFixed(1)}L${MARK_X - 11} ${to.toFixed(1)}"/><circle class="s-mark" cx="${MARK_X}" cy="${to.toFixed(1)}" r="11"/><text class="s-n" x="${MARK_X}" y="${(to + 4).toFixed(1)}">${m.n}</text></a>`;
+		return `<a href="#fix-${m.n}" aria-label="${esc(t.markLabel(m.n, m.line, m.title))}"><path class="s-lead" d="M${RIGHT + 6} ${from.toFixed(1)}L${MARK_X - 11} ${to.toFixed(1)}"/><circle class="s-mark" cx="${MARK_X}" cy="${to.toFixed(1)}" r="11"/><text class="s-n" x="${MARK_X}" y="${(to + 4).toFixed(1)}">${m.n}</text></a>`;
 	});
-	return `<svg class="sheet" viewBox="0 0 ${WIDTH} ${height}" role="group" aria-label="The README, with a numbered mark at each line to fix">${highlights.join("")}${body.join("")}${drawn.join("")}</svg>`;
+	return `<svg class="sheet" viewBox="0 0 ${WIDTH} ${height}" role="group" aria-label="${esc(t.sheetLabel)}">${highlights.join("")}${body.join("")}${drawn.join("")}</svg>`;
 }

@@ -56,7 +56,7 @@ function handle(
 			return Response.redirect(url.toString(), 301);
 		}
 
-		if (url.pathname === "/about/" || url.pathname === "/checks/") {
+		if (/^(?:\/fr)?\/(?:about|checks)\/$/.test(url.pathname)) {
 			url.pathname = url.pathname.slice(0, -1);
 			return Response.redirect(url.toString(), 301);
 		}

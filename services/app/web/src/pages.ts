@@ -2,7 +2,8 @@
 // checks with every threshold, about with the FAQ, errors and not found. Each one passes its own PageMeta to head(),
 // which writes every SEO tag. Everything that comes from a README is escaped.
 
-import { RESULT_WITHIN_LINES } from "./readme/clean-env";
+import { type Copy, copyFor, EN, type GroupId } from "./copy";
+import { LANG_CODES, LANGS, type Lang, pathIn } from "./lang";
 import {
 	BADGE,
 	H1_WITHIN_NONEMPTY_LINES,
@@ -13,12 +14,7 @@ import {
 	MAX_PROSE_WORDS_BEFORE_CODE,
 } from "./readme/first-screen";
 import { POINTS_LOST_PER_BROKEN_LINK } from "./readme/links";
-import {
-	FOLDER_COMMANDS,
-	MAX_QUICKSTART_COMMANDS,
-	SHELLS,
-	TRANSLATION_FOLDERS,
-} from "./readme/quickstart";
+import { MAX_QUICKSTART_COMMANDS, SHELLS } from "./readme/quickstart";
 import {
 	JARGON,
 	LONG_SENTENCE_WORDS,
@@ -35,10 +31,8 @@ import {
 } from "./readme/score";
 import {
 	PROJECT_TYPES,
-	type ProjectType,
 	SECTION_IDS,
 	SECTIONS,
-	WEIGHT_LABELS,
 	WEIGHTS,
 } from "./readme/sections";
 import { fixFirst, headline, summarize } from "./readme/summary";
@@ -50,7 +44,6 @@ import { SAMPLE_README } from "./sample";
 import { esc, faqJsonLd, head, type PageMeta } from "./seo";
 import { type Mark, sheet } from "./sheet";
 import { SITE } from "./site";
-import { MAX_REDIRECTS } from "./website";
 
 const STYLE = `
 :root{--bg:${SITE.themeColor.light};--fg:#131a2a;--muted:#5a6377;--line:#d6dbe6;--card:#fff;--sunk:#e7ebf3;--pass:#17734a;--warn:#8f5600;--fail:#c4281c;--skip:#6d7588;--accent:#2d4cc8;--on-accent:#fff;--s-text:#cbd2df;--s-code:#a9b6d8;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -59,7 +52,7 @@ const STYLE = `
 .skip-link{position:absolute;left:-9999px;top:0;z-index:100;padding:10px 14px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:4px;font-weight:700}.skip-link:focus{left:12px;top:12px;outline:2px solid var(--accent);outline-offset:2px}
 a{color:var(--accent);text-underline-offset:3px}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-header.top{border-bottom:1px solid var(--line)}header.top .wrap{display:flex;gap:22px;align-items:center;min-height:52px;font-size:15px}
+header.top{border-bottom:1px solid var(--line)}header.top .wrap{display:flex;flex-wrap:wrap;gap:0 22px;align-items:center;min-height:52px;font-size:15px}
 header.top a{color:var(--muted);text-decoration:none}header.top a:hover{color:var(--fg)}header.top a:first-child{margin-right:auto;color:var(--fg);font-weight:650}
 h1{font-size:clamp(34px,5.2vw,56px);line-height:1.05;letter-spacing:-.016em;font-weight:450;margin:0 0 18px;text-wrap:balance}
 h2{font-size:clamp(23px,3vw,28px);line-height:1.2;letter-spacing:-.016em;margin:64px 0 16px;font-weight:450}h3{font-size:17px;margin:28px 0 8px;font-weight:450;letter-spacing:-.016em}
@@ -107,39 +100,52 @@ dt{font-weight:700;margin-top:20px;font-size:17px}dd{margin:6px 0 0;color:var(--
 .prose{max-width:880px;padding-top:56px}
 footer{margin-top:96px;border-top:1px solid var(--line);padding:26px 0 44px;color:var(--muted);font-size:14px}footer .dh{margin:16px 0 0}
 @media (max-width:900px){.two{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:36px}figure.page{max-width:560px}}
-@media (max-width:640px){.wrap{padding:0 18px}header.top a,.chip{display:inline-flex;align-items:center;min-height:44px}details.paste summary{padding:9px 0}form.repo{flex-direction:column}button,a.btn{width:100%}.bars a,.bars div{grid-template-columns:8.6em 1fr 4.9em;gap:10px;min-height:44px}ol.fixes>li{grid-template-columns:28px minmax(0,1fr);gap:4px 12px}.fixes .gain{grid-column:2}ul.checks li{grid-template-columns:18px minmax(0,1fr) auto}ul.checks .m{grid-column:2/-1;grid-row:2}.links a{display:inline-flex;align-items:center;min-height:44px}}
+@media (max-width:640px){.wrap{padding:0 18px}header.top .wrap{column-gap:14px}header.top a,.chip{display:inline-flex;align-items:center;min-height:44px}details.paste summary{padding:9px 0}form.repo{flex-direction:column}button,a.btn{width:100%}.bars a,.bars div{grid-template-columns:8.6em 1fr 4.9em;gap:10px;min-height:44px}ol.fixes>li{grid-template-columns:28px minmax(0,1fr);gap:4px 12px}.fixes .gain{grid-column:2}ul.checks li{grid-template-columns:18px minmax(0,1fr) auto}ul.checks .m{grid-column:2/-1;grid-row:2}.links a{display:inline-flex;align-items:center;min-height:44px}}
 `;
 
 const rootOf = (base: string) =>
 	new URL(`${base}/`).pathname.replace(/\/$/, "");
 
+/** The same page in the other languages. A page without translations (a result, an error) has none. */
+const langLinks = (root: string, meta: PageMeta) =>
+	meta.translated
+		? LANG_CODES.filter((l) => l !== (meta.lang ?? "en"))
+				.map(
+					(l) =>
+						`<a href="${root}/${pathIn(l, meta.path)}" hreflang="${l}" lang="${l}">${LANGS[l].label}</a>`,
+				)
+				.join("")
+		: "";
+
 function layout(base: string, meta: PageMeta, body: string): string {
 	const root = rootOf(base);
-	return `<!doctype html><html lang="${SITE.lang}"><head>
+	const lang = meta.lang ?? "en";
+	const t = copyFor(lang);
+	const to = (path: string) => `${root}/${pathIn(lang, path)}`;
+	return `<!doctype html><html lang="${lang}"><head>
 ${head(base, meta)}
 <link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">
-<style>${STYLE}</style><script defer data-domain="readme.flisk.si" src="https://flisk.sh/a.js"></script><script src="https://flisk.si/assets/bar.js" data-product="README Score" data-icon="readme-checker" data-accent="#9db0ff" data-text="Score any README out of 100 and see the fix for each miss." defer></script></head><body>
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="top"><nav class="wrap" aria-label="Site"><a href="${root}/">Score a README</a><a href="${root}/checks">Checks</a><a href="${root}/about">About</a></nav></header>
+<style>${STYLE}</style><script defer data-domain="readme.flisk.si" src="https://flisk.sh/a.js"></script><script src="https://flisk.si/assets/bar.js" data-product="README Score" data-icon="readme-checker" data-accent="#9db0ff" data-text="${esc(t.bar)}" defer></script></head><body>
+<a class="skip-link" href="#main">${t.skipLink}</a>
+<header class="top"><nav class="wrap" aria-label="${t.navLabel}"><a href="${to("")}">${t.navHome}</a><a href="${to("checks")}">${t.navChecks}</a><a href="${to("about")}">${t.navAbout}</a>${langLinks(root, meta)}</nav></header>
 <main id="main">${body}</main>
-<footer><div class="wrap">${esc(SITE.name)}: no AI, no JavaScript, no cookies, your README is never stored. The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com), which receives your IP address. <a href="${SITE.repo}">Open source</a>, made by <a href="${SITE.author.url}">${esc(SITE.author.name)}</a>.<p class="dh"><a href="https://devhunt.org/tool/readme-score" target="_blank" rel="noopener" title="README Score on DevHunt"><img src="https://devhunt.org/badge/readme-score.svg" alt="README Score - Featured on DevHunt" width="220" height="54" loading="lazy"></a></p></div></footer>
+<footer><div class="wrap">${esc(SITE.name)}${t.footer} <a href="${SITE.repo}">${t.openSource}</a>${t.madeBy} <a href="${SITE.author.url}">${esc(SITE.author.name)}</a>.<p class="dh"><a href="https://devhunt.org/tool/readme-score" target="_blank" rel="noopener" title="README Score on DevHunt"><img src="https://devhunt.org/badge/readme-score.svg" alt="README Score - Featured on DevHunt" width="220" height="54" loading="lazy"></a></p></div></footer>
 </body></html>`;
 }
 
-const typeOptions = (selected?: ProjectType) =>
-	`<option value="">Project type: detect</option>${PROJECT_TYPES.map(
-		(t) =>
-			`<option value="${t}"${t === selected ? " selected" : ""}>${esc(WEIGHTS[t].title)}</option>`,
+const typeOptions = (t: Copy) =>
+	`<option value="">${t.typeDetect}</option>${PROJECT_TYPES.map(
+		(p) => `<option value="${p}">${esc(t.types[p])}</option>`,
 	).join("")}`;
 
-const repoForm = (root: string, value = "") =>
-	`<form class="repo" action="${root}/check" method="get" role="search"><input type="text" name="repo" value="${esc(value)}" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" required aria-label="GitHub repository"><button type="submit">Score it</button></form>`;
+const repoForm = (root: string, value = "", lang: Lang = "en") =>
+	`<form class="repo" action="${root}/${pathIn(lang, "check")}" method="get" role="search"><input type="text" name="repo" value="${esc(value)}" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" required aria-label="${copyFor(lang).repoLabel}"><button type="submit">${copyFor(lang).scoreIt}</button></form>`;
 
-const pasteForm = (root: string, open = false) =>
-	`<details class="paste"${open ? " open" : ""}><summary>Or paste a README</summary><form action="${root}/paste" method="post"><textarea name="readme" required placeholder="# My project" aria-label="README in Markdown"></textarea><input type="text" name="website" placeholder="Website, to compare (optional): https://example.com" aria-label="Product website, optional" autocomplete="url"><div class="row"><select name="type" aria-label="Project type">${typeOptions()}</select><button type="submit">Score the README</button></div></form></details>`;
+const pasteForm = (root: string, open = false, t: Copy = EN) =>
+	`<details class="paste"${open ? " open" : ""}><summary>${t.pasteSummary}</summary><form action="${root}/paste" method="post"><textarea name="readme" required placeholder="${t.pastePlaceholder}" aria-label="${t.pasteLabel}"></textarea><input type="text" name="website" placeholder="${t.websitePlaceholder}" aria-label="${t.websiteLabel}" autocomplete="url"><div class="row"><select name="type" aria-label="${t.typeLabel}">${typeOptions(t)}</select><button type="submit">${t.scoreReadme}</button></div></form></details>`;
 
-const chips = (root: string) =>
-	`<p class="chips">Try ${SITE.examples.map((r) => `<a class="chip" href="${root}/${r}">${esc(r)}</a>`).join("")}</p>`;
+const chips = (root: string, t: Copy) =>
+	`<p class="chips">${t.tryExamples} ${SITE.examples.map((r) => `<a class="chip" href="${root}/${r}">${esc(r)}</a>`).join("")}</p>`;
 
 const statusOf = (c: Check) =>
 	c.pass === null ? "skip" : c.pass ? "pass" : "fail";
@@ -235,7 +241,7 @@ function verdict(r: Report, fails: Check[]): string {
 }
 
 /** The home page's sample result: a small CLI's first README, scored by the checks themselves. */
-function preview(): string {
+function preview(t: Copy): string {
 	const r = score({
 		readme: SAMPLE_README,
 		readmePath: "README.md",
@@ -248,84 +254,63 @@ function preview(): string {
 		(m, i, all) => all.findIndex((x) => x.line === m.line) === i,
 	);
 	// The sample's marks point at nothing on this page, so they are drawn without links.
-	const page = sheet(SAMPLE_README, marks).replace(/<a href="#fix-\d+"/g, "<a");
-	return `<figure class="page" aria-label="A sample result"><figcaption><span>README.md of a small CLI</span><span>Sample result</span></figcaption>
+	const page = sheet(SAMPLE_README, marks, t).replace(
+		/<a href="#fix-\d+"/g,
+		"<a",
+	);
+	return `<figure class="page" aria-label="${t.sampleLabel}"><figcaption><span>${t.sampleFile}</span><span>${t.sampleResult}</span></figcaption>
 ${page}
-<div class="sample g-${r.grade}"><div class="big"><b>${r.score}/100</b><span class="grade g-${r.grade}">Grade ${r.grade}</span></div>
-${top ? `<p><b>Fix first, line ${top.line}:</b> ${esc(top.fix ?? "")}</p>` : ""}</div></figure>`;
+<div class="sample g-${r.grade}"><div class="big"><b>${r.score}/100</b><span class="grade g-${r.grade}">${t.grade} ${r.grade}</span></div>
+${top ? `<p><b>${t.fixFirstLine(top.line)}</b> ${esc(t.sampleFix(top))}</p>` : ""}</div></figure>`;
 }
-
-const COUNT_WORDS: Record<number, string> = {
-	7: "Seven",
-	8: "Eight",
-	9: "Nine",
-};
 
 export function homePage(
 	base: string,
 	opts: { error?: string; value?: string } = {},
+	lang: Lang = "en",
 ): string {
 	const root = rootOf(base);
-	const groupRows: [string, number, string][] = [
-		[
-			"Sections",
-			POINTS.sections,
-			"The sections a reader looks for, weighted for your project type",
-		],
-		[
-			"First screen",
-			POINTS.firstScreenEach * 5,
-			"Title, install command, a picture, few badges, a short pitch",
-		],
-		["Readability", POINTS.readability, "Flesch reading ease of the prose"],
-		[
-			"Quickstart",
+	const t = copyFor(lang);
+	const groupPoints: Record<GroupId, number> = {
+		sections: POINTS.sections,
+		firstScreen: POINTS.firstScreenEach * 5,
+		readability: POINTS.readability,
+		quickstart:
 			POINTS.quickstartFound + POINTS.quickstartLength + POINTS.translations,
-			"One block, few commands, translations that agree",
-		],
-		[
-			"Works from scratch",
-			POINTS.cleanEach * 5,
-			"Tools named, nothing to fill in, the files exist, a result shown, CI on a clean machine",
-		],
-		[
-			"Links",
-			POINTS.fileLinks + POINTS.anchors,
-			"Relative links and #anchors that resolve",
-		],
-		[
-			"Tagline",
-			POINTS.tagline + POINTS.nameSpelling,
-			"One description in the README, the manifests and the GitHub About box, and one spelling of the name",
-		],
-		[
-			"Website",
+		clean: POINTS.cleanEach * 5,
+		links: POINTS.fileLinks + POINTS.anchors,
+		tagline: POINTS.tagline + POINTS.nameSpelling,
+		website:
 			POINTS.websiteHeadline +
-				POINTS.websitePitch +
-				POINTS.websiteLead +
-				POINTS.websiteInstall,
-			"The product's website: the README's headline, its pitch's words, its first command and its install command",
-		],
-	];
+			POINTS.websitePitch +
+			POINTS.websiteLead +
+			POINTS.websiteInstall,
+	};
+	const groupIds = Object.keys(groupPoints) as GroupId[];
 	return layout(
 		base,
 		{
 			path: "",
-			title: SITE.homeTitle,
-			description: SITE.description,
+			lang,
+			translated: true,
+			title: t.homeTitle,
+			description: t.description,
 		},
-		`<div class="wrap"><section class="two"><div><h1>${esc(SITE.tagline)}</h1>
-<p class="lede">${esc(SITE.description)}</p>
-${opts.error ? `<p class="error" role="alert">${esc(opts.error)}</p>` : ""}${repoForm(root, opts.value)}
-${chips(root)}
-${pasteForm(root)}</div>
-${preview()}</section>
-<h2>${COUNT_WORDS[groupRows.length] ?? groupRows.length} groups, 100 points</h2>
-<div class="tbl"><table><thead><tr><th>Group</th><th>Points</th><th>What it looks at</th></tr></thead><tbody>${groupRows
-			.map(([g, p, w]) => `<tr><td>${g}</td><td>${p}</td><td>${w}</td></tr>`)
+		`<div class="wrap"><section class="two"><div><h1>${esc(t.tagline)}</h1>
+<p class="lede">${esc(t.description)}</p>
+${opts.error ? `<p class="error" role="alert">${esc(opts.error)}</p>` : ""}${repoForm(root, opts.value, lang)}${t.resultNote ? `\n<p class="chips">${esc(t.resultNote)}</p>` : ""}
+${chips(root, t)}
+${pasteForm(root, false, t)}</div>
+${preview(t)}</section>
+<h2>${t.groupsHeading(groupIds.length)}</h2>
+<div class="tbl"><table><thead><tr><th>${t.group}</th><th>${t.points}</th><th>${t.looksAt}</th></tr></thead><tbody>${groupIds
+			.map(
+				(g) =>
+					`<tr><td>${t.groups[g].name}</td><td>${groupPoints[g]}</td><td>${t.groups[g].looksAt}</td></tr>`,
+			)
 			.join("")}</tbody></table></div>
-<p>A check with nothing to look at (a pasted README has no file tree) is left out, and the score is the points earned over the points that count. Every threshold is on <a href="${root}/checks">the checks page</a>.</p>
-<h2>Or type it</h2>
+<p>${t.leftOutHtml(`${root}/${pathIn(lang, "checks")}`)}</p>
+<h2>${t.orTypeIt}</h2>
 <pre>${esc(base)}/flisk-sh/flisk-cli</pre>
 ${PRODUCT_HUNT_BADGE}</div>`,
 	);
@@ -495,198 +480,131 @@ ${
 const codeList = (items: readonly string[]) =>
 	items.map((x) => `<code>${esc(x)}</code>`).join(", ");
 
-export function checksPage(base: string): string {
+export function checksPage(base: string, lang: Lang = "en"): string {
+	const t = copyFor(lang);
+	const { groups } = t;
 	const thresholds: [string, string, string][] = [
 		[
-			"First screen",
+			groups.firstScreen.name,
 			"H1_WITHIN_NONEMPTY_LINES",
 			String(H1_WITHIN_NONEMPTY_LINES),
 		],
-		["First screen", "INSTALL_WITHIN_LINES", String(INSTALL_WITHIN_LINES)],
-		["First screen", "IMAGE_WITHIN_LINES", String(IMAGE_WITHIN_LINES)],
-		["First screen", "MAX_BADGES_BEFORE_CODE", String(MAX_BADGES_BEFORE_CODE)],
 		[
-			"First screen",
+			groups.firstScreen.name,
+			"INSTALL_WITHIN_LINES",
+			String(INSTALL_WITHIN_LINES),
+		],
+		[groups.firstScreen.name, "IMAGE_WITHIN_LINES", String(IMAGE_WITHIN_LINES)],
+		[
+			groups.firstScreen.name,
+			"MAX_BADGES_BEFORE_CODE",
+			String(MAX_BADGES_BEFORE_CODE),
+		],
+		[
+			groups.firstScreen.name,
 			"MAX_PROSE_WORDS_BEFORE_CODE",
 			String(MAX_PROSE_WORDS_BEFORE_CODE),
 		],
-		["Readability", "READING_EASE_FULL_MARKS", String(READING_EASE_FULL_MARKS)],
-		["Readability", "READING_EASE_ZERO", String(READING_EASE_ZERO)],
-		["Readability", "LONG_SENTENCE_WORDS", String(LONG_SENTENCE_WORDS)],
-		["Quickstart", "MAX_QUICKSTART_COMMANDS", String(MAX_QUICKSTART_COMMANDS)],
 		[
-			"Links",
+			groups.readability.name,
+			"READING_EASE_FULL_MARKS",
+			String(READING_EASE_FULL_MARKS),
+		],
+		[groups.readability.name, "READING_EASE_ZERO", String(READING_EASE_ZERO)],
+		[
+			groups.readability.name,
+			"LONG_SENTENCE_WORDS",
+			String(LONG_SENTENCE_WORDS),
+		],
+		[
+			groups.quickstart.name,
+			"MAX_QUICKSTART_COMMANDS",
+			String(MAX_QUICKSTART_COMMANDS),
+		],
+		[
+			groups.links.name,
 			"POINTS_LOST_PER_BROKEN_LINK",
 			String(POINTS_LOST_PER_BROKEN_LINK),
 		],
 		[
-			"Tagline",
+			groups.tagline.name,
 			"TAGLINE_POINTS_BY_DISTINCT",
 			TAGLINE_POINTS_BY_DISTINCT.join(", "),
 		],
-		["Website", "WEBSITE_PITCH_MIN_OVERLAP", String(WEBSITE_PITCH_MIN_OVERLAP)],
-		["Website", "README_PITCH_WORDS", String(README_PITCH_WORDS)],
+		[
+			groups.website.name,
+			"WEBSITE_PITCH_MIN_OVERLAP",
+			String(WEBSITE_PITCH_MIN_OVERLAP),
+		],
+		[groups.website.name, "README_PITCH_WORDS", String(README_PITCH_WORDS)],
 		...Object.entries(POINTS).map(([k, v]): [string, string, string] => [
-			"Points",
+			t.points,
 			`POINTS.${k}`,
 			String(v),
 		]),
 	];
-	const checks: [string, string][] = [
-		[
-			"Sections",
-			"For each section below, a heading whose text is one of its synonyms or starts with one as whole words. The heading matching the strongest synonym wins; the title does not count. A missing section's fix names the line to add it at: after the nearest section before it in the order below.",
-		],
-		[
-			"Title near the top",
-			`A # heading or <h1> within the first ${H1_WITHIN_NONEMPTY_LINES} non-empty lines, outside code.`,
-		],
-		[
-			"Install command",
-			`A command that installs the project, in a code block or inline code, within the first ${INSTALL_WITHIN_LINES} lines. curl … | sh counts only when the line names the project, so another tool's installer does not.`,
-		],
-		[
-			"Picture of it working",
-			`An image within the first ${IMAGE_WITHIN_LINES} lines that is not a badge.`,
-		],
-		[
-			"Badges before the first code block",
-			`At most ${MAX_BADGES_BEFORE_CODE} badge images (shields.io, badgen, badge.fury.io, any /badge path) above the first code block.`,
-		],
-		[
-			"Words before the first code block",
-			`At most ${MAX_PROSE_WORDS_BEFORE_CODE} words above the first code block, not counting images, HTML tags and link targets.`,
-		],
-		[
-			"Flesch reading ease",
-			`206.835 − 1.015 × words per sentence − 84.6 × syllables per word, over the prose (code, HTML, tables, images and link targets removed; a line without end punctuation ends a sentence). ${READING_EASE_FULL_MARKS} or more earns every point, ${READING_EASE_ZERO} or less none, linear in between.`,
-		],
-		[
-			"Quickstart block",
-			"The first shell block (bash, sh, console, powershell…, or a block with no language) with a command that installs the project.",
-		],
-		[
-			"Commands in the quickstart",
-			`At most ${MAX_QUICKSTART_COMMANDS}. a && b and a; b are two; comments, blank lines and output after a $ prompt are none.`,
-		],
-		[
-			"Translations give the same commands",
-			`README.<lang>.md, README-<lang>.md or README_<lang>.md next to the README or in ${codeList(TRANSLATION_FOLDERS)}: each one's quickstart must have the README's commands in the same order. ${codeList(FOLDER_COMMANDS)} lines may differ, since a translation may name its folder in its own language. Points shrink with the share that differ.`,
-		],
-		[
-			"Tools the quickstart needs are named",
-			"Each tool the commands run (node for npm, python for pip, docker…) is named outside the quickstart with a version, a word such as requires or install, or under a Prerequisites or Requirements heading.",
-		],
-		[
-			"Nothing left to fill in",
-			"No <placeholder>, YOUR_KEY, your-token or xxx in the quickstart commands: a reader who copies the block gets an error there.",
-		],
-		[
-			"Files the quickstart uses exist",
-			"For a quickstart that clones this repository: the files its commands name (./scripts/dev.sh, .env.example) and the build files bare commands need (package.json for npm ci, a compose file, Makefile, Cargo.toml, go.mod) are in the file tree. A file an earlier command makes (cp .env.example .env) is not looked for. Not checked without the tree, or when the commands run somewhere else.",
-		],
-		[
-			"Shows what a good run looks like",
-			`Output under a $ prompt, or within ${RESULT_WITHIN_LINES} lines after the block a URL (localhost), output, "you should see" or a check mark, so a reader can tell the setup worked.`,
-		],
-		[
-			"CI builds on a clean machine",
-			"A workflow file in the repository (GitHub Actions, GitLab CI, CircleCI, Azure Pipelines, Travis, Jenkins, Woodpecker, Drone, Bitbucket). It does not read the workflow, so it cannot tell that CI runs the quickstart: add a job that does.",
-		],
-		[
-			"Relative links resolve",
-			`Every [text](path), ![alt](path), [id]: path, <a href> and <img src> outside code that is a path must name a file or folder in the repository with that exact case. ${POINTS_LOST_PER_BROKEN_LINK} point off per broken link.`,
-		],
-		[
-			"#anchors match a heading",
-			"Every link to #anchor (or to the README's own file#anchor) must match a heading's GitHub anchor or an HTML id. Anchors into other files are not checked.",
-		],
-		[
-			"One tagline everywhere",
-			`The README H1, the descriptions in package.json, pyproject.toml, Cargo.toml and composer.json (and a nested package.json that is published or has a bin), the first > line of llms.txt files and the GitHub About description, compared after dropping case, punctuation, URLs and a leading "<name>:". Points by distinct wordings: ${TAGLINE_POINTS_BY_DISTINCT.join(", ")}.`,
-		],
-		[
-			"One spelling of the name",
-			"The H1's first word is the name. Other capitalisations of it in the README's prose (FLISK, FLisk for Flisk) are listed with their first line; code, link targets, URLs, paths and all-lower-case uses (the command) are left out.",
-		],
-		[
-			"Website leads with the README's command",
-			"The first <name> <subcommand> the README's quickstart runs (flisk project), against the first the website's <pre> and <code> elements show (flisk import); without one, the first command that is not an install, cd or mkdir.",
-		],
-		[
-			"Website shows the README's install command",
-			"The README's first install command against the website's, compared after dropping a $ prompt and repeated spaces.",
-		],
-		[
-			"Website headline matches the README",
-			'The website is the repository\'s homepage on GitHub, else "homepage" in package.json, or the address given with a pasted README. Its og:title, <title> and first <h1>, whole and split at |, -, —, · and :, are compared with the README H1 after the same normalising as taglines; one must equal it, or hold it whole (or be held by it) when both have three words or more.',
-		],
-		[
-			"Website description matches the README pitch",
-			`The key words of the website's meta description (or og:description), against those of the README's pitch: the H1 and the prose after it up to the first section or code block, at most ${README_PITCH_WORDS} words. Key words are three letters or more, stopwords and the project's names left out. ${Math.round(WEBSITE_PITCH_MIN_OVERLAP * 100)}% of the website's in the README earns every point, less earns a share. Only http and https on public addresses are read, ${MAX_REDIRECTS} redirects at most.`,
-		],
-	];
+	const { checks } = t;
+	// Results name the checks and sections in English, so another language gives that name too.
+	const original = (name: string, shown: string) =>
+		name === shown ? "" : `<br><small lang="en">${esc(name)}</small>`;
 	return layout(
 		base,
 		{
 			path: "checks",
-			title: "Every check and threshold",
-			description:
-				`The ${checks.length + SECTION_IDS.length - 1} checks behind the README score, their points, the synonym lists for each section and every threshold, as the code defines them.`.slice(
-					0,
-					160,
-				),
-			crumbs: [{ name: "Checks", path: "checks" }],
+			lang,
+			translated: true,
+			title: t.checksTitle,
+			description: t
+				.checksDescription(checks.length + SECTION_IDS.length - 1)
+				.slice(0, 160),
+			crumbs: [{ name: t.checksCrumb, path: "checks" }],
 		},
-		`<div class="wrap prose"><h1>Every check and threshold</h1>
-<p class="lede">Read from the code that scores, so this page and the score cannot disagree. Change a number in the source and both move.</p>
-<h2>The checks</h2><div class="tbl"><table><tbody>${checks.map(([t, d]) => `<tr><th>${esc(t)}</th><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
-<h2>Thresholds and points</h2><div class="tbl"><table><thead><tr><th>Group</th><th>Constant</th><th>Value</th></tr></thead><tbody>${thresholds
+		`<div class="wrap prose"><h1>${t.checksTitle}</h1>
+<p class="lede">${t.checksLede}</p>
+<h2>${t.checksHeading}</h2><div class="tbl"><table><tbody>${checks.map(([name, d], i) => `<tr><th>${esc(name)}${original(EN.checks[i][0], name)}</th><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div>
+<h2>${t.thresholdsHeading}</h2><div class="tbl"><table><thead><tr><th>${t.group}</th><th>${t.constant}</th><th>${t.value}</th></tr></thead><tbody>${thresholds
 			.map(
 				([g, k, v]) =>
 					`<tr><td>${esc(g)}</td><td><code>${esc(k)}</code></td><td>${esc(v)}</td></tr>`,
 			)
 			.join("")}</tbody></table></div>
-<h2>Section weights by project type</h2><p>${Object.entries(WEIGHT_LABELS)
+<h2>${t.weightsHeading}</h2><p>${Object.entries(t.weights)
 			.reverse()
 			.map(([w, l]) => `${w}: ${l}`)
-			.join(
-				" · ",
-			)}. A section's points are ${POINTS.sections} × its weight ÷ the type's total weight.</p>
-<div class="tbl"><table><thead><tr><th>Section</th>${PROJECT_TYPES.map((t) => `<th>${esc(WEIGHTS[t].title)}</th>`).join("")}</tr></thead><tbody>${SECTION_IDS.map(
+			.join(" · ")}. ${t.weightsFormula(POINTS.sections)}</p>
+<div class="tbl"><table><thead><tr><th>${t.section}</th>${PROJECT_TYPES.map((p) => `<th>${esc(t.types[p])}</th>`).join("")}</tr></thead><tbody>${SECTION_IDS.map(
 			(id) =>
-				`<tr><td>${esc(SECTIONS[id].title)}</td>${PROJECT_TYPES.map((t) => `<td>${WEIGHTS[t].weights[id]}</td>`).join("")}</tr>`,
+				`<tr><td>${esc(t.sections[id])}</td>${PROJECT_TYPES.map((p) => `<td>${WEIGHTS[p].weights[id]}</td>`).join("")}</tr>`,
 		).join("")}</tbody></table></div>
-<h2>Synonyms</h2><div class="tbl"><table><tbody>${SECTION_IDS.map(
+<h2>${t.synonymsHeading}</h2><div class="tbl"><table><tbody>${SECTION_IDS.map(
 			(id) =>
-				`<tr><th>${esc(SECTIONS[id].title)}</th><td>${codeList(SECTIONS[id].synonyms)}</td></tr>`,
+				`<tr><th>${esc(t.sections[id])}${original(SECTIONS[id].title, t.sections[id])}</th><td>${codeList(SECTIONS[id].synonyms)}</td></tr>`,
 		).join("")}</tbody></table></div>
-<h2>Project type</h2><p>From package.json first ("bin": CLI tool; Next.js, Nuxt, SvelteKit, Remix or Astro, or a front-end framework with a server one: full-stack app; Express, Fastify, Hono, Koa or NestJS alone: backend API; "main" or "exports": library), then pyproject.toml, Cargo.toml and go.mod, then a Compose file (app). A pasted README is read for signals, such as <code>npm install -g</code> for a CLI or <code>GET /users</code> for an API; with none it is scored as a CLI tool. The result page lets you pick another.</p>
-<h2>Grades</h2><p>${GRADES.map(([min, g]) => `${g}: ${min}+`).join(" · ")}</p>
-<h2>Patterns</h2><h3>Install command</h3><pre>${esc(INSTALL_COMMAND.source)}</pre><h3>Badge</h3><pre>${esc(BADGE.source)}</pre>
-<h3>Shell languages</h3><p>${codeList(SHELLS)}</p><h3>Infrastructure words</h3><p>Listed with their counts, not scored: ${codeList(JARGON)}.</p></div>`,
+<h2>${t.typeHeading}</h2><p>${t.typeTextHtml}</p>
+<h2>${t.gradesHeading}</h2><p>${GRADES.map(([min, g]) => `${g}: ${min}+`).join(" · ")}</p>
+<h2>${t.patternsHeading}</h2><h3>${t.installPattern}</h3><pre>${esc(INSTALL_COMMAND.source)}</pre><h3>${t.badgePattern}</h3><pre>${esc(BADGE.source)}</pre>
+<h3>${t.shellsHeading}</h3><p>${codeList(SHELLS)}</p><h3>${t.jargonHeading}</h3><p>${t.jargonText} ${codeList(JARGON)}.</p></div>`,
 	);
 }
 
-export function aboutPage(base: string): string {
+export function aboutPage(base: string, lang: Lang = "en"): string {
+	const t = copyFor(lang);
 	return layout(
 		base,
 		{
 			path: "about",
-			title: "About and FAQ",
-			description:
-				`How ${SITE.name} works, what it reads and stores, and how to call it from code or an AI assistant. ${SITE.tagline}.`.slice(
-					0,
-					160,
-				),
-			jsonLd: [faqJsonLd()],
-			crumbs: [{ name: "About", path: "about" }],
+			lang,
+			translated: true,
+			title: t.aboutTitle,
+			description: t.aboutDescription.slice(0, 160),
+			jsonLd: [faqJsonLd(t.faq)],
+			crumbs: [{ name: t.aboutCrumb, path: "about" }],
 		},
-		`<div class="wrap prose"><h1>About ${esc(SITE.name)}</h1>
-<p class="lede">${esc(SITE.description)}</p>
-<h2>Questions</h2>
-<dl>${SITE.faq.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join("")}</dl>
-<h2>Use it from an AI assistant</h2>
+		`<div class="wrap prose"><h1>${esc(t.aboutHeading)}</h1>
+<p class="lede">${esc(t.description)}</p>
+<h2>${t.questions}</h2>
+<dl>${t.faq.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join("")}</dl>
+<h2>${t.assistantHeading}</h2>
 <pre>claude mcp add --transport http ${SITE.id} ${esc(base)}/mcp</pre></div>`,
 	);
 }
