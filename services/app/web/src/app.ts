@@ -15,6 +15,7 @@ import {
 	clientIp,
 	type ProxyMode,
 	RateLimiter,
+	rateKey,
 	securityHeaders,
 	TtlCache,
 } from "./guard";
@@ -83,6 +84,8 @@ export interface AppOptions {
 		tool: string,
 		run: { waitUntil(p: Promise<unknown>): void },
 	) => void;
+	/** Seconds until everybody together may have repositories read again, or 0 (daily.ts). */
+	dayWait?: () => Promise<number>;
 	/** The number of MCP tool calls so far; undefined when it cannot be read. */
 	totalCalls?: () => Promise<number | undefined>;
 	/** The address people use, ending in a slash. Without it, each request's own address (see baseOf). */
@@ -90,6 +93,8 @@ export interface AppOptions {
 	proxy?: ProxyMode;
 	/** Fresh GitHub reads, API and MCP calls per client per minute. */
 	callsPerMinute?: number;
+	/** Repositories read from GitHub per client per hour. */
+	readsPerHour?: number;
 	/** The date sitemap.xml gives as lastmod: when this build started. */
 	builtAt?: Date;
 	/** How to reach GitHub: a token, and a fetch to replace in tests. */
@@ -118,11 +123,13 @@ const typeParam = (v: string | undefined): ProjectType | undefined =>
 export function createApp(options: AppOptions = {}) {
 	const proxy = options.proxy ?? "none";
 	const limit = new RateLimiter(options.callsPerMinute ?? 120, 60 * 1000);
+	// Everybody shares the reads of a day (daily.ts), so one address gets a small part of them in an hour.
+	const reads = new RateLimiter(options.readsPerHour ?? 300, 60 * 60 * 1000);
 	const lastmod = (options.builtAt ?? new Date()).toISOString().slice(0, 10);
 	const files = loadAssets();
 	const websiteOptions =
 		options.github?.website === false ? {} : (options.github?.website ?? {});
-	const loader = new RepoLoader(options.github);
+	const loader = new RepoLoader(options.github, options.dayWait);
 	const scoreCache = new TtlCache<Report>(SCORE_CACHE_MS, SCORE_CACHE_ENTRIES);
 	const { badgeCache } = options;
 	const refreshingBadges = new Set<string>();
@@ -169,7 +176,11 @@ export function createApp(options: AppOptions = {}) {
 		spec: RepoSpec,
 		fresh = false,
 	): Promise<Loaded | undefined> =>
-		loader.get(spec, () => limited(c) === 0, fresh);
+		loader.get(
+			spec,
+			() => limited(c) === 0 && reads.hit(rateKey(clientOf(c))) === 0,
+			fresh,
+		);
 	const busy =
 		"Too many repositories at once from here, or GitHub is busy. Wait a minute and try again, or paste the README.";
 
@@ -299,7 +310,7 @@ export function createApp(options: AppOptions = {}) {
 				{
 					name: "JSON API",
 					path: "api/score?repo=flisk-sh/flisk-cli",
-					note: "the same report as JSON; POST {readme} for Markdown",
+					note: "the same report as JSON; POST {readme} for Markdown. Described in https://readme.flisk.si/openapi.json (OpenAPI 3.1)",
 				},
 				{
 					name: "MCP server",
@@ -411,7 +422,11 @@ export function createApp(options: AppOptions = {}) {
 			if (r === undefined)
 				return c.json({ error: busy }, 429, { "retry-after": "60" });
 			if (r instanceof GitHubError)
-				return c.json({ error: r.message }, r.status);
+				return c.json(
+					{ error: r.message },
+					r.status,
+					r.retryAfter ? { "retry-after": String(r.retryAfter) } : {},
+				);
 			report = r;
 			if (!fresh) scoreCache.set(key, report);
 		}
@@ -499,7 +514,8 @@ export function createApp(options: AppOptions = {}) {
 						// A transient failure or an unavailable read slot cannot replace a usable old badge.
 						if (
 							!result ||
-							(result instanceof GitHubError && result.status === 503)
+							(result instanceof GitHubError &&
+								(result.status === 503 || result.status === 429))
 						)
 							return;
 						const report = result instanceof GitHubError ? null : result;

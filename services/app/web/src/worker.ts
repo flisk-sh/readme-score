@@ -4,12 +4,13 @@
 
 import { createApp } from "./app";
 import { addCall, CallCounter, totalCalls } from "./counter.js";
+import { DailyChecks, type DailyNamespace, dayWait } from "./daily";
 import { TOKEN_REJECTED } from "./github";
 import { parseProxyMode } from "./guard";
 import { logFailure } from "./mcp";
 import { withSecurityHeaders } from "./security-headers";
 
-export { CallCounter };
+export { CallCounter, DailyChecks };
 
 /** The part of a Durable Object namespace that src/counter.js uses. */
 interface CounterNamespace {
@@ -25,6 +26,8 @@ interface Env {
 	GITHUB_TOKEN?: string;
 	/** The Durable Object that counts MCP tool calls (src/counter.js): a tool name and a number. */
 	COUNTER?: CounterNamespace;
+	/** The Durable Object that counts the repositories read in a day (src/daily.ts): a date and a number. */
+	DAILY?: DailyNamespace;
 }
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -32,6 +35,7 @@ const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
 let app: ReturnType<typeof createApp> | undefined;
 /** The count's Durable Object, taken from the newest request: the app is built once and outlives its first request. */
 let counter: CounterNamespace | undefined;
+let daily: DailyNamespace | undefined;
 
 export default {
 	async fetch(request: Request, env: Env, ctx: unknown): Promise<Response> {
@@ -62,6 +66,7 @@ function handle(
 		}
 
 		counter = env.COUNTER;
+		daily = env.DAILY;
 		app ??= createApp({
 			publicUrl: env.PUBLIC_URL || undefined,
 			proxy: parseProxyMode(env.TRUST_PROXY),
@@ -69,6 +74,7 @@ function handle(
 			onCall: (tool, run) => {
 				if (counter) run.waitUntil(addCall(counter, tool));
 			},
+			dayWait: async () => (daily ? dayWait(daily) : 0),
 			totalCalls: async () => (counter ? totalCalls(counter) : undefined),
 			badgeCache: (
 				globalThis.caches as (CacheStorage & { default?: Cache }) | undefined
