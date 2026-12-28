@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-28T07:16:57.020Z",
+  "measuredAt": "2026-12-28T17:11:02.483Z",
   "url": "https://readme.flisk.si/mcp",
   "userAgent": "gel-mcp-probe/1.0 (+https://github.com/flisk-sh/gel)",
   "auth": "none",
@@ -34,7 +34,7 @@
       "required": false,
       "ok": true,
       "status": 200,
-      "ms": 78
+      "ms": 161
     },
     {
       "step": "initialize",
@@ -42,7 +42,7 @@
       "required": true,
       "ok": true,
       "status": 200,
-      "ms": 23
+      "ms": 29
     },
     {
       "step": "initialized",
@@ -50,7 +50,7 @@
       "required": true,
       "ok": true,
       "status": 202,
-      "ms": 33
+      "ms": 87
     },
     {
       "step": "tools/list",
@@ -58,7 +58,7 @@
       "required": true,
       "ok": true,
       "status": 200,
-      "ms": 73
+      "ms": 176
     },
     {
       "step": "tools/list (2026-07-28)",
@@ -66,7 +66,7 @@
       "required": true,
       "ok": true,
       "status": 200,
-      "ms": 35
+      "ms": 19
     },
     {
       "step": "prompts/list",
@@ -74,7 +74,7 @@
       "required": true,
       "ok": true,
       "status": 200,
-      "ms": 29
+      "ms": 66
     },
     {
       "step": "GET",
@@ -82,7 +82,7 @@
       "required": true,
       "ok": true,
       "status": 405,
-      "ms": 22
+      "ms": 50
     }
   ]
 }
