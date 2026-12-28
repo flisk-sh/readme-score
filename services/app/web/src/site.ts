@@ -9,7 +9,8 @@ export const SITE = {
 	/** Under 60 characters: the home page's headline and the Product Hunt tagline. */
 	tagline: "Your README, scored out of 100, with a fix for every miss",
 	/** The <title> of the home page: 10 to 70 characters, so "name: tagline" (71) is too long. */
-	homeTitle: "README Score: your README out of 100, with a fix for every miss",
+	homeTitle:
+		"Flisk README Score: your README out of 100, with a fix for every miss",
 	/** 110 to 160 characters: the meta description and the link preview text. */
 	description:
 		"Enter a GitHub repo or paste a README: a score out of 100, the sections found and missing, and a fix for each miss. No AI: same README, same score.",

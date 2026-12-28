@@ -1,5 +1,6 @@
 {
   "mode": "block",
+  "finished": { "what": "Scored a README", "event": ["score_readme"] },
   "guards": {
     "secret-scan": "block",
     "pinned-actions": "block",
