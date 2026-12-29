@@ -138,8 +138,13 @@ const typeOptions = (t: Copy) =>
 		(p) => `<option value="${p}">${esc(t.types[p])}</option>`,
 	).join("")}`;
 
-const repoForm = (root: string, value = "", lang: Lang = "en") =>
-	`<form class="repo" action="${root}/${pathIn(lang, "check")}" method="get" role="search"><input type="text" name="repo" value="${esc(value)}" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" required aria-label="${copyFor(lang).repoLabel}"><button type="submit" data-flisk-event="score_readme">${copyFor(lang).scoreIt}</button></form>`;
+const repoForm = (
+	root: string,
+	value = "",
+	lang: Lang = "en",
+	autofocus = false,
+) =>
+	`<form class="repo" action="${root}/${pathIn(lang, "check")}" method="get" role="search"><input type="text" name="repo" value="${esc(value)}" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" required aria-label="${copyFor(lang).repoLabel}"${autofocus ? " autofocus" : ""}><button type="submit" data-flisk-event="score_readme">${copyFor(lang).scoreIt}</button></form>`;
 
 const pasteForm = (root: string, open = false, t: Copy = EN) =>
 	`<details class="paste"${open ? " open" : ""}><summary>${t.pasteSummary}</summary><form action="${root}/paste" method="post"><textarea name="readme" required placeholder="${t.pastePlaceholder}" aria-label="${t.pasteLabel}"></textarea><input type="text" name="website" placeholder="${t.websitePlaceholder}" aria-label="${t.websiteLabel}" autocomplete="url"><div class="row"><select name="type" aria-label="${t.typeLabel}">${typeOptions(t)}</select><button type="submit" data-flisk-event="score_readme">${t.scoreReadme}</button></div></form></details>`;
@@ -298,7 +303,7 @@ export function homePage(
 		},
 		`<div class="wrap"><section class="two"><div><h1>${esc(t.tagline)}</h1>
 <p class="lede">${esc(t.description)}</p>
-${opts.error ? `<p class="error" role="alert">${esc(opts.error)}</p>` : ""}${repoForm(root, opts.value, lang)}${t.resultNote ? `\n<p class="chips">${esc(t.resultNote)}</p>` : ""}
+${opts.error ? `<p class="error" role="alert">${esc(opts.error)}</p>` : ""}${repoForm(root, opts.value, lang, !opts.value)}${t.resultNote ? `\n<p class="chips">${esc(t.resultNote)}</p>` : ""}
 ${chips(root, t)}
 ${pasteForm(root, false, t)}</div>
 ${preview(t)}</section>
