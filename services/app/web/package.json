@@ -22,7 +22,7 @@
     "e2e": "bun e2e/run.ts"
   },
   "dependencies": {
-    "hono": "^5.0.2"
+    "hono": "^5.0.6"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
